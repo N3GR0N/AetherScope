@@ -47,6 +47,14 @@
   --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: var(--font-spline), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 
+  /* Aliases semánticos: todos los textos de interfaz comparten Instrument Sans. */
+  --font-display: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-headline: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-title: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-body: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-label: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+  --font-wordmark: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
+
   --text-display-lg: 40px;
   --text-display-lg--line-height: 44px;
   --text-display-lg--letter-spacing: -0.8px;
