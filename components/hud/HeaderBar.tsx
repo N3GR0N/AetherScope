@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import Link from "next/link";
 import { useSpace } from "@/context/SpaceContext";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { getDisplayName } from "@/lib/auth/displayName";
 import AuthModal from "@/components/auth/AuthModal";
 import { useIsMounted } from "@/lib/hooks/useIsMounted";
 import { Maximize2, Minimize2, User as UserIcon, Crosshair, Grid, Compass } from "lucide-react";
@@ -118,37 +119,30 @@ export default function HeaderBar(props: HeaderBarProps = {}) {
               <span className="hidden sm:inline">CATÁLOGO</span>
             </button>
 
-            {/* Profile Navigation Button (if authenticated and mounted) */}
+            {/* Operator Profile / Access Control */}
             {isMounted && user ? (
               <Link
                 href="/profile"
-                className="p-1.5 sm:px-3 sm:py-1.5 text-[11px] uppercase tracking-[0.12em] font-[family-name:var(--font-proto)] transition-colors cursor-pointer border bg-[#1A1A1F] text-[#F1F0E1] border-[#3A3A42] hover:bg-[#506385] hover:border-[#506385] flex items-center justify-center gap-1.5 shrink-0"
-                title="Acceder a Mi Perfil y Bitácora Personal"
+                className="px-2 sm:px-3 py-1.5 text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] font-[family-name:var(--font-proto)] transition-colors cursor-pointer border bg-[#16222F] text-[#F1F0E1] border-[#506385] hover:bg-[#1E2E3E] flex items-center gap-1.5 shrink-0"
+                title={`Operador: ${user.email} (Ir a tu perfil)`}
               >
-                <UserIcon className="w-3.5 h-3.5 text-[#506385] group-hover:text-[#F1F0E1]" />
-                <span className="hidden md:inline">MI PERFIL</span>
+                <UserIcon className="w-3.5 h-3.5 text-[#506385] shrink-0" />
+                <span className="truncate max-w-[65px] xs:max-w-[80px] sm:max-w-[110px]">
+                  {getDisplayName(user)}
+                </span>
               </Link>
-            ) : null}
-
-            {/* Operator Auth Status / Access Button */}
-            <button
-              onClick={() => setAuthModalOpen(true)}
-              className={`px-2 sm:px-3 py-1.5 text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] font-[family-name:var(--font-proto)] transition-colors cursor-pointer border flex items-center gap-1.5 shrink-0 ${
-                isMounted && user
-                  ? "bg-[#16222F] text-[#F1F0E1] border-[#506385] hover:bg-[#1E2E3E]"
-                  : "bg-transparent text-[#F1F0E1] border-[#3A3A42] hover:bg-[#1A1A1F]"
-              }`}
-              title={isMounted && user ? `Operador: ${user.email} (Haz clic para gestionar sesión)` : "Iniciar sesión o registrarse"}
-            >
-              <span
-                className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                  isMounted && user ? "bg-[#506385] animate-pulse" : "bg-[#9A9A92]"
-                }`}
-              />
-              <span className="truncate max-w-[65px] xs:max-w-[80px] sm:max-w-[110px]">
-                {isMounted && user ? user.email.split("@")[0].toUpperCase() : "ACCESO"}
-              </span>
-            </button>
+            ) : (
+              <button
+                onClick={() => setAuthModalOpen(true)}
+                className="px-2 sm:px-3 py-1.5 text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] font-[family-name:var(--font-proto)] transition-colors cursor-pointer border flex items-center gap-1.5 shrink-0 bg-transparent text-[#F1F0E1] border-[#3A3A42] hover:bg-[#1A1A1F]"
+                title="Iniciar sesión o registrarse"
+              >
+                <span className="w-1.5 h-1.5 rounded-full shrink-0 bg-[#9A9A92]" />
+                <span className="truncate max-w-[65px] xs:max-w-[80px] sm:max-w-[110px]">
+                  ACCESO
+                </span>
+              </button>
+            )}
           </div>
 
           {/* Tactical Fullscreen Button */}

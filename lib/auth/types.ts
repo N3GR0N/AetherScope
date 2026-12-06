@@ -6,6 +6,8 @@
 export interface AuthUser {
   id: string;
   email: string;
+  username?: string | null;
+  displayName?: string | null;
 }
 
 export interface AuthCredentials {
