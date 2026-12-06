@@ -10,7 +10,14 @@ import { formatCoordinates, getConstellation } from "@/lib/astronomy/coordinates
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { CelestialAvatar, generateRandomSeed } from "@/lib/auth/avatarGenerator";
 import { validatePasswordSecurity } from "@/lib/auth/supabaseAuthService";
+import { getDisplayName } from "@/lib/auth/displayName";
 import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
+import { Logo, Wordmark } from "@/components/brand/Logo";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Badge, DataChip } from "@/components/ui/Badge";
+import { Input } from "@/components/ui/Input";
+import { cn } from "@/lib/utils/cn";
 import {
   ArrowLeft,
   RefreshCw,
@@ -51,6 +58,9 @@ function formatCooldown(totalSeconds: number): string {
   const s = totalSeconds % 60;
   return `${m}:${s.toString().padStart(2, "0")}`;
 }
+
+const PRIMARY_LINK_CLASS =
+  "inline-flex h-8 max-sm:h-11 items-center justify-center gap-unit-2 rounded-control border border-primary bg-primary px-unit-3 font-label text-label-sm text-on-primary transition-opacity duration-150 ease-out hover:opacity-90";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -131,8 +141,6 @@ export default function ProfilePage() {
     }
   }, [router]);
 
-
-
   // 5. Estado de confirmación para modal estilizado de eliminación
   const [deleteModalState, setDeleteModalState] = useState<{
     isOpen: boolean;
@@ -199,7 +207,6 @@ export default function ProfilePage() {
     };
   }, [notesRepo, user]);
 
-
   // Agrupar las notas por objeto observado y construir fichas técnicas
   const observedObjects: ObservedObjectSummary[] = useMemo(() => {
     if (!userNotes.length) return [];
@@ -245,7 +252,7 @@ export default function ProfilePage() {
         result.push({
           id: key,
           name,
-          categoryLabel: "SECTOR DE CIELO PROFUNDO",
+          categoryLabel: "Sector de cielo profundo",
           constellation: constell,
           distance: "Dispersión fotométrica galáctica",
           formation: "Estructura de campo profundo y emisión estelar de fondo continua.",
@@ -287,7 +294,7 @@ export default function ProfilePage() {
     if (cooldownSeconds > 0) {
       setPasswordMsg({
         type: "error",
-        text: `Restricción de seguridad activa: Podrás solicitar otro correo en ${formatCooldown(cooldownSeconds)}.`,
+        text: `Restricción de seguridad activa: podrás solicitar otro correo en ${formatCooldown(cooldownSeconds)}.`,
       });
       return;
     }
@@ -319,12 +326,12 @@ export default function ProfilePage() {
 
       setPasswordMsg({
         type: "success",
-        text: `Se ha enviado un enlace de confirmación a ${user.email}. Revisa tu bandeja de entrada para completar el cambio seguro.`,
+        text: `Se envió un enlace de confirmación a ${user.email}. Revisa tu bandeja de entrada para completar el cambio.`,
       });
     } catch (err) {
       let message = err instanceof Error ? err.message : "Error al solicitar restablecimiento.";
       if (message.toLowerCase().includes("rate limit") || message.toLowerCase().includes("rate_limit")) {
-        message = "Límite de envíos alcanzado en el servidor de correo (protección anti-spam de Supabase). Por favor, aguarda unos minutos antes de solicitar otro email.";
+        message = "Límite de envíos alcanzado en el servidor de correo. Aguarda unos minutos antes de solicitar otro.";
       }
       setPasswordMsg({ type: "error", text: message });
     } finally {
@@ -358,7 +365,7 @@ export default function ProfilePage() {
 
       setUpdateMsg({
         type: "success",
-        text: "Contraseña actualizada exitosamente. Tu cuenta está protegida.",
+        text: "Contraseña actualizada. Tu cuenta está protegida.",
       });
       setNewPassword("");
       setConfirmPassword("");
@@ -379,7 +386,7 @@ export default function ProfilePage() {
     setDeleteModalState({
       isOpen: true,
       type: "note",
-      title: "ELIMINAR OBSERVACIÓN INDIVIDUAL",
+      title: "Eliminar observación",
       description: "¿Deseas eliminar permanentemente esta observación de tu bitácora de misión?",
       targetName: `"${snippet}"`,
       noteId: note.id,
@@ -392,7 +399,7 @@ export default function ProfilePage() {
     setDeleteModalState({
       isOpen: true,
       type: "object",
-      title: "ELIMINAR OBJETO DEL CATÁLOGO",
+      title: "Eliminar objeto",
       description: `¿Confirmas la remoción de este cuerpo celeste del catálogo? Se purgarán definitivamente las ${count} ${
         count === 1 ? "observación registrada" : "observaciones registradas"
       } en este objeto.`,
@@ -433,25 +440,25 @@ export default function ProfilePage() {
   function getCategoryLabel(category: CosmicTarget["category"]): string {
     switch (category) {
       case "nebula":
-        return "NEBULOSA DE EMISIÓN / H II";
+        return "Nebulosa de emisión / H II";
       case "galaxy":
-        return "GALAXIA ESPIRAL";
+        return "Galaxia espiral";
       case "deep-field":
-        return "CAMPO PROFUNDO / LENTE";
+        return "Campo profundo / lente";
       case "black-hole":
-        return "OBJETO COMPACTO / AGUJERO NEGRO";
+        return "Objeto compacto / agujero negro";
       default:
-        return "OBJETO CÓSMICO";
+        return "Objeto cósmico";
     }
   }
 
   if (authLoading || !user) {
     return (
-      <div className="w-screen h-screen bg-[#101015] flex items-center justify-center text-[#F1F0E1] font-[family-name:var(--font-proto)]">
-        <div className="flex flex-col items-center gap-3">
-          <div className="w-8 h-8 border-2 border-[#506385] border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs uppercase tracking-[0.2em] text-[#9A9A92]">
-            VERIFICANDO IDENTIDAD DE OPERADOR...
+      <div className="flex h-screen w-screen items-center justify-center bg-surface text-on-surface">
+        <div className="flex flex-col items-center gap-unit-3">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-outline-variant border-t-primary" />
+          <span className="font-mono text-mono-sm text-on-surface-variant">
+            Verificando identidad de operador…
           </span>
         </div>
       </div>
@@ -459,445 +466,427 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="h-full w-full bg-[#101015] text-[#F1F0E1] select-none font-[family-name:var(--font-proto)] flex flex-col overflow-hidden">
-      {/* ─── 1. Header de Navegación ─── */}
-      <header className="h-14 bg-[#17171C] border-b border-[#2B2B31] px-3 sm:px-4 md:px-6 flex items-center justify-between z-20 shrink-0">
-        <div className="flex items-center gap-2.5 sm:gap-4">
+    <div className="flex h-screen w-full select-none flex-col overflow-hidden bg-surface text-on-surface">
+      {/* ─── Cabecera ─── */}
+      <header className="flex h-14 shrink-0 items-center justify-between gap-unit-3 border-b border-outline-variant px-unit-3 sm:px-unit-5">
+        <div className="flex min-w-0 items-center gap-unit-2 sm:gap-unit-3">
           <Link
             href="/"
-            className="px-2.5 sm:px-3 py-1.5 border border-[#3A3A42] bg-transparent hover:bg-[#1A1A1F] text-[#F1F0E1] text-[10.5px] sm:text-[11px] uppercase tracking-wider flex items-center gap-1.5 sm:gap-2 transition-colors cursor-pointer"
             title="Regresar a la visualización celeste libre"
+            className="inline-flex h-9 max-sm:h-11 shrink-0 items-center gap-unit-2 rounded-control border border-outline-variant px-unit-3 font-label text-label-md text-on-surface transition-colors duration-150 ease-out hover:bg-surface-container-high"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#506385]" />
-            <span>VOLVER AL MAPA</span>
+            <ArrowLeft className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+            <span className="hidden sm:inline">Observatorio</span>
           </Link>
 
-          <div className="hidden sm:flex items-center gap-2 text-[10px] text-[#9A9A92] uppercase tracking-[0.18em]">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src="/favicon.ico"
-              alt="AetherScope"
-              className="w-4 h-4 shrink-0 object-contain"
-            />
-            <span>AETHERSCOPE</span>
-            <span>{"//"}</span>
-            <span className="text-[#F1F0E1]">PERFIL DE OPERADOR Y BITÁCORA</span>
-          </div>
+          <Link href="/" className="hidden items-center gap-unit-2 sm:inline-flex">
+            <Logo size={18} />
+            <Wordmark />
+          </Link>
+
+          <span className="truncate font-mono text-mono-sm text-on-surface-variant">/profile</span>
+
+          <span className="hidden truncate font-label text-label-md text-on-surface sm:inline">
+            {getDisplayName(user)}
+          </span>
         </div>
 
-        <div className="flex items-center gap-2 sm:gap-3">
-          <button
-            onClick={() => signOut()}
-            className="px-2.5 sm:px-3 py-1.5 border border-[#3A3A42] hover:border-[#506385] bg-transparent hover:bg-[#1A1A1F] text-[#9A9A92] hover:text-[#F1F0E1] text-[10.5px] sm:text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
-          >
-            <LogOut className="w-3.5 h-3.5 text-[#506385]" />
-            <span className="hidden sm:inline">CERRAR SESIÓN</span>
-          </button>
-        </div>
+        <Button variant="ghost" size="sm" onClick={() => signOut()} title="Cerrar sesión">
+          <LogOut className="h-4 w-4" aria-hidden="true" />
+          <span className="hidden sm:inline">Cerrar sesión</span>
+        </Button>
       </header>
 
-      {/* ─── 2. Contenido Principal del Perfil ─── */}
-      <main className="flex-1 p-3 sm:p-4 md:p-6 max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6 overflow-y-auto">
-        {/* COLUMNA IZQUIERDA: Tarjeta de Operador y Seguridad (4 cols) */}
-        <section className="lg:col-span-4 flex flex-col gap-5">
-          {/* Tarjeta de Avatar y Credenciales */}
-          <div className="p-5 bg-[#17171C] border border-[#2B2B31] flex flex-col items-center gap-4 shadow-xl">
-            {/* Avatar Procedural */}
-            <div className="relative group">
-              <CelestialAvatar seed={avatarSeed} size={130} />
-              <div className="absolute -bottom-1 -right-1 w-6 h-6 rounded-full bg-[#17171C] border border-[#506385] flex items-center justify-center">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#506385]" />
-              </div>
-            </div>
-
-            {/* Botón Generador Aleatorio */}
-            <button
-              onClick={handleGenerateRandomAvatar}
-              className="w-full py-2 px-3 border border-[#3A3A42] hover:border-[#506385] bg-[#1A1A1F] hover:bg-[#202027] text-[#F1F0E1] text-[10.5px] uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition-colors cursor-pointer"
-              title="Generar nueva firma astronómica procedural"
-            >
-              <RefreshCw className="w-3.5 h-3.5 text-[#506385]" />
-              <span>GENERAR AVATAR ALEATORIO</span>
-            </button>
-
-            {/* Datos del Operador */}
-            <div className="w-full space-y-2.5 pt-3 border-t border-[#2B2B31]">
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[9.5px] uppercase tracking-wider text-[#9A9A92] flex items-center gap-1.5">
-                  <User className="w-3 h-3 text-[#506385]" />
-                  <span>IDENTIFICADOR DE OPERADOR</span>
-                </span>
-                <span className="text-xs font-mono text-[#F1F0E1] break-all">{user.email}</span>
+      {/* ─── Contenido ─── */}
+      <main className="scrollbar-none flex-1 overflow-y-auto p-unit-3 sm:p-unit-5">
+        <div className="mx-auto grid w-full max-w-6xl grid-cols-1 gap-unit-4 lg:grid-cols-12">
+          {/* Columna izquierda: identidad y seguridad */}
+          <aside className="flex flex-col gap-unit-4 lg:col-span-4">
+            <Card tone="low" className="flex flex-col items-center gap-unit-4 p-unit-5">
+              <div className="flex h-32 w-32 items-center justify-center rounded-card border border-outline-variant bg-surface-dim">
+                <CelestialAvatar seed={avatarSeed} size={112} />
               </div>
 
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[9.5px] uppercase tracking-wider text-[#9A9A92]">
-                  UID EN BASE DE DATOS
-                </span>
-                <span className="text-[10px] font-mono text-[#9A9A92] break-all">{user.id}</span>
-              </div>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                onClick={handleGenerateRandomAvatar}
+                title="Generar nueva firma astronómica procedural"
+                className="w-full"
+              >
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                Regenerar constelación
+              </Button>
 
-              <div className="p-2.5 bg-[#101015] border border-[#2B2B31] text-[10px] text-[#9A9A92] flex items-start gap-2 leading-relaxed">
-                <ShieldCheck className="w-3.5 h-3.5 text-[#506385] shrink-0 mt-0.5" />
-                <span>
-                  Row Level Security activa: cada observación está encriptada y protegida bajo tu UID.
-                </span>
-              </div>
-            </div>
-          </div>
-
-          {/* Tarjeta de Seguridad: Cambio de Contraseña (30 Días) */}
-          <div className="p-5 bg-[#17171C] border border-[#2B2B31] flex flex-col gap-3 shadow-xl">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-[0.16em] text-[#F1F0E1] pb-2 border-b border-[#2B2B31]">
-              <KeyRound className="w-4 h-4 text-[#506385]" />
-              <span>SEGURIDAD Y CONTRASEÑA</span>
-            </div>
-
-            {isRecoveryMode ? (
-              <form onSubmit={handleUpdatePassword} className="space-y-3">
-                <div className="p-2.5 bg-[#101015] border border-[#506385] text-[11px] text-[#F1F0E1] flex items-start gap-2">
-                  <ShieldCheck className="w-4 h-4 text-[#506385] shrink-0 mt-0.5" />
-                  <span>Enlace de recuperación autenticado. Establece tu nueva credencial de acceso.</span>
+              <div className="flex w-full flex-col gap-unit-3 border-t border-outline-variant pt-unit-4">
+                <div className="flex flex-col gap-unit-1">
+                  <span className="flex items-center gap-unit-2 text-body-sm text-on-surface-variant">
+                    <User className="h-4 w-4" aria-hidden="true" />
+                    Operador
+                  </span>
+                  <span className="break-all font-mono text-mono-md text-on-surface">{user.email}</span>
                 </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] uppercase tracking-wider text-[#9A9A92]">
-                    Nueva Contraseña
-                  </label>
-                  <input
+                <div className="flex items-start gap-unit-2 rounded-control border border-outline-variant bg-surface-container-high p-unit-3 text-body-sm text-on-surface">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
+                  <span>
+                    Row Level Security activa: cada observación está protegida bajo tu UID.
+                  </span>
+                </div>
+              </div>
+            </Card>
+
+            {/* Seguridad y cambio de contraseña */}
+            <Card tone="low" className="flex flex-col gap-unit-3 p-unit-5">
+              <div className="flex items-center gap-unit-2 border-b border-outline-variant pb-unit-3">
+                <KeyRound className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+                <h2 className="font-title text-title-md text-on-surface">Seguridad de cuenta</h2>
+              </div>
+
+              {isRecoveryMode ? (
+                <form onSubmit={handleUpdatePassword} className="flex flex-col gap-unit-3">
+                  <div className="flex items-start gap-unit-2 rounded-control border border-outline-variant bg-surface-container-high p-unit-3 text-body-sm text-on-surface">
+                    <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
+                    <span>Enlace de recuperación autenticado. Establece tu nueva credencial de acceso.</span>
+                  </div>
+
+                  <Input
                     type="password"
+                    label="Nueva contraseña"
                     value={newPassword}
                     onChange={(e) => setNewPassword(e.target.value)}
                     placeholder="Mínimo 6 caracteres, 1 mayúscula"
                     maxLength={128}
-                    className="w-full bg-[#101015] border border-[#2B2B31] focus:border-[#506385] px-3 py-2 text-xs text-[#F1F0E1] outline-none font-mono"
+                    autoComplete="new-password"
                     required
                   />
-                </div>
 
-                <div className="space-y-1">
-                  <label className="text-[10px] uppercase tracking-wider text-[#9A9A92]">
-                    Confirmar Contraseña
-                  </label>
-                  <input
+                  <Input
                     type="password"
+                    label="Confirmar contraseña"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     placeholder="Repite la contraseña"
                     maxLength={128}
-                    className="w-full bg-[#101015] border border-[#2B2B31] focus:border-[#506385] px-3 py-2 text-xs text-[#F1F0E1] outline-none font-mono"
+                    autoComplete="new-password"
                     required
                   />
-                </div>
 
-                {updateMsg && (
-                  <div
-                    className={`p-2.5 border text-[11px] flex items-start gap-2 ${
-                      updateMsg.type === "success"
-                        ? "bg-[#101015] border-[#506385] text-[#F1F0E1]"
-                        : "bg-[#251515] border-[#5C2B2B] text-[#F1F0E1]"
-                    }`}
+                  {updateMsg && (
+                    <div
+                      role={updateMsg.type === "error" ? "alert" : "status"}
+                      className={cn(
+                        "flex items-start gap-unit-2 rounded-control border p-unit-3 text-body-sm text-on-surface",
+                        updateMsg.type === "success"
+                          ? "border-success/40 bg-success/10"
+                          : "border-error/40 bg-error/10"
+                      )}
+                    >
+                      {updateMsg.type === "success" ? (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                      ) : (
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                      )}
+                      <span>{updateMsg.text}</span>
+                    </div>
+                  )}
+
+                  <Button
+                    type="submit"
+                    variant="primary"
+                    disabled={updatingPassword}
+                    isLoading={updatingPassword}
+                    className="w-full"
                   >
-                    {updateMsg.type === "success" ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#506385] shrink-0 mt-0.5" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 text-[#9A9A92] shrink-0 mt-0.5" />
-                    )}
-                    <span>{updateMsg.text}</span>
-                  </div>
-                )}
+                    {!updatingPassword && <Lock className="h-4 w-4" aria-hidden="true" />}
+                    {updatingPassword ? "Actualizando…" : "Guardar nueva contraseña"}
+                  </Button>
+                </form>
+              ) : (
+                <>
+                  <p className="text-body-sm text-on-surface-variant">
+                    Las solicitudes de restablecimiento tienen un intervalo de espera de 5 minutos
+                    entre intentos.
+                  </p>
 
-                <button
-                  type="submit"
-                  disabled={updatingPassword}
-                  className="w-full py-2.5 px-3 bg-[#506385] hover:bg-[#5E749C] disabled:bg-[#1A1A1F] text-[#F1F0E1] text-[10.5px] uppercase tracking-[0.14em] font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer border border-[#506385]"
-                >
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>{updatingPassword ? "ACTUALIZANDO..." : "GUARDAR NUEVA CONTRASEÑA"}</span>
-                </button>
-              </form>
-            ) : (
-              <>
-                <p className="text-[11px] text-[#9A9A92] leading-relaxed">
-                  Por protocolo de seguridad criptográfica, las solicitudes de restablecimiento de
-                  contraseña tienen un intervalo de espera de 5 minutos entre intentos.
-                </p>
-
-                {/* Advertencia de tiempo restante si aplica */}
-                {cooldownSeconds > 0 ? (
-                  <div className="p-3 bg-[#101015] border border-[#3A3A42] flex items-start gap-2.5 text-[11px] text-[#9A9A92]">
-                    <Lock className="w-4 h-4 text-[#506385] shrink-0 mt-0.5" />
-                    <div className="space-y-0.5">
-                      <div className="text-[#F1F0E1] font-semibold uppercase tracking-wider text-[10px]">
-                        INTERVALO DE SEGURIDAD ACTIVO (5 MIN)
-                      </div>
-                      <div>
-                        Próxima solicitud de cambio habilitada en{" "}
-                        <span className="text-[#F1F0E1] font-mono font-bold">
-                          {formatCooldown(cooldownSeconds)}
-                        </span>.
+                  {cooldownSeconds > 0 && (
+                    <div className="flex items-start gap-unit-2 rounded-control border border-outline-variant bg-surface-container-high p-unit-3 text-body-sm">
+                      <Lock className="mt-0.5 h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
+                      <div className="flex flex-col gap-unit-1">
+                        <span className="font-label text-label-md text-on-surface">
+                          Intervalo de seguridad activo
+                        </span>
+                        <span className="text-on-surface-variant">
+                          Próxima solicitud habilitada en{" "}
+                          <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+                            {formatCooldown(cooldownSeconds)}
+                          </span>
+                          .
+                        </span>
                       </div>
                     </div>
-                  </div>
-                ) : null}
+                  )}
 
-                {/* Mensajes de feedback */}
-                {passwordMsg && (
-                  <div
-                    className={`p-3 border text-[11px] flex items-start gap-2 ${
-                      passwordMsg.type === "success"
-                        ? "bg-[#101015] border-[#506385] text-[#F1F0E1]"
-                        : "bg-[#251515] border-[#5C2B2B] text-[#F1F0E1]"
-                    }`}
+                  {passwordMsg && (
+                    <div
+                      role={passwordMsg.type === "error" ? "alert" : "status"}
+                      className={cn(
+                        "flex items-start gap-unit-2 rounded-control border p-unit-3 text-body-sm text-on-surface",
+                        passwordMsg.type === "success"
+                          ? "border-success/40 bg-success/10"
+                          : "border-error/40 bg-error/10"
+                      )}
+                    >
+                      {passwordMsg.type === "success" ? (
+                        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+                      ) : (
+                        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                      )}
+                      <span>{passwordMsg.text}</span>
+                    </div>
+                  )}
+
+                  <Button
+                    type="button"
+                    variant="primary"
+                    onClick={handleRequestPasswordReset}
+                    disabled={passwordLoading || cooldownSeconds > 0}
+                    isLoading={passwordLoading}
+                    className="w-full"
                   >
-                    {passwordMsg.type === "success" ? (
-                      <CheckCircle2 className="w-4 h-4 text-[#506385] shrink-0 mt-0.5" />
-                    ) : (
-                      <AlertCircle className="w-4 h-4 text-[#9A9A92] shrink-0 mt-0.5" />
-                    )}
-                    <span>{passwordMsg.text}</span>
-                  </div>
-                )}
-
-                <button
-                  onClick={handleRequestPasswordReset}
-                  disabled={passwordLoading || cooldownSeconds > 0}
-                  className="w-full py-2.5 px-3 bg-[#506385] hover:bg-[#5E749C] disabled:bg-[#1A1A1F] disabled:border-[#3A3A42] disabled:text-[#9A9A92] disabled:cursor-not-allowed text-[#F1F0E1] text-[10.5px] uppercase tracking-[0.14em] font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer border border-[#506385]"
-                >
-                  <KeyRound className="w-3.5 h-3.5 text-[#F1F0E1]" />
-                  <span>
+                    {!passwordLoading && <KeyRound className="h-4 w-4" aria-hidden="true" />}
                     {cooldownSeconds > 0
-                      ? `ESPERAR (${formatCooldown(cooldownSeconds)})`
+                      ? `Esperar (${formatCooldown(cooldownSeconds)})`
                       : passwordLoading
-                      ? "ENVIANDO CORREO..."
-                      : "SOLICITAR CAMBIO POR EMAIL"}
-                  </span>
-                </button>
-              </>
-            )}
-          </div>
-        </section>
+                      ? "Enviando correo…"
+                      : "Solicitar cambio por email"}
+                  </Button>
+                </>
+              )}
+            </Card>
+          </aside>
 
-        {/* COLUMNA DERECHA: Catálogo Personal de Objetos Observados (8 cols) */}
-        <section className="lg:col-span-8 flex flex-col gap-5">
-          <div className="p-5 bg-[#17171C] border border-[#2B2B31] flex flex-col gap-4 shadow-xl flex-1">
-            <div className="flex items-center justify-between pb-3 border-b border-[#2B2B31]">
-              <div className="flex items-center gap-2.5">
-                <Telescope className="w-4 h-4 text-[#506385]" />
-                <h2 className="text-xs uppercase tracking-[0.18em] font-semibold text-[#F1F0E1]">
-                  CATÁLOGO PERSONAL DE OBSERVACIONES
-                </h2>
+          {/* Columna derecha: catálogo personal */}
+          <section className="flex flex-col gap-unit-4 lg:col-span-8">
+            <Card tone="low" className="flex flex-1 flex-col gap-unit-4 p-unit-4 sm:p-unit-5">
+              <div className="flex flex-wrap items-center justify-between gap-unit-2 border-b border-outline-variant pb-unit-3">
+                <div className="flex items-center gap-unit-2">
+                  <Telescope className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+                  <h2 className="font-title text-title-md text-on-surface">
+                    Catálogo personal de observaciones
+                  </h2>
+                </div>
+                <Badge variant="outline">
+                  {observedObjects.length}{" "}
+                  {observedObjects.length === 1 ? "objeto" : "objetos"}
+                </Badge>
               </div>
-              <span className="text-[10px] px-2 py-0.5 bg-[#101015] border border-[#2B2B31] text-[#9A9A92]">
-                {observedObjects.length} OBJETOS REGISTRADOS
-              </span>
-            </div>
 
-            {notesLoading ? (
-              <div className="py-16 text-center text-xs uppercase tracking-[0.16em] text-[#9A9A92]">
-                Cargando bitácora de observaciones...
-              </div>
-            ) : observedObjects.length === 0 ? (
-              <div className="py-16 text-center space-y-3">
-                <FileText className="w-8 h-8 text-[#506385] mx-auto opacity-60" />
-                <p className="text-xs uppercase tracking-[0.14em] text-[#9A9A92]">
-                  Aún no has registrado notas de observación en ningún sector celeste.
-                </p>
-                <Link
-                  href="/"
-                  className="inline-flex items-center gap-2 px-4 py-2 bg-[#506385] hover:bg-[#5E749C] text-[#F1F0E1] text-[11px] uppercase tracking-wider font-semibold transition-colors"
-                >
-                  <Telescope className="w-3.5 h-3.5" />
-                  <span>EXPLORAR EL MAPA CELESTE</span>
-                </Link>
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 md:grid-cols-12 gap-5 flex-1">
-                {/* Lista de Objetos (5 cols) */}
-                <div className="md:col-span-5 space-y-2 max-h-[260px] md:max-h-[580px] overflow-y-auto pr-1">
-                  {observedObjects.map((obj) => {
-                    const isSelected = obj.id === activeSelectedId;
-                    return (
-                      <div
-                        key={obj.id}
-                        onClick={() => setSelectedObjectId(obj.id)}
-                        className={`w-full text-left p-3 border transition-colors flex flex-col gap-1.5 cursor-pointer ${
-                          isSelected
-                            ? "bg-[#1E2532] border-[#506385] text-[#F1F0E1]"
-                            : "bg-[#101015] border-[#2B2B31] text-[#9A9A92] hover:bg-[#1A1A1F] hover:text-[#F1F0E1]"
-                        }`}
-                      >
-                        <div className="flex items-center justify-between">
-                          <span className="text-[11px] font-semibold uppercase tracking-wide truncate max-w-[160px] text-[#F1F0E1]">
-                            {obj.name}
-                          </span>
-                          <div className="flex items-center gap-1.5">
-                            <span className="text-[9px] font-mono px-1.5 py-0.5 bg-[#17171C] border border-[#3A3A42] text-[#F1F0E1]">
-                              {obj.notes.length} {obj.notes.length === 1 ? "NOTA" : "NOTAS"}
+              {notesLoading ? (
+                <div className="py-unit-12 text-center font-mono text-mono-sm text-on-surface-variant">
+                  Cargando bitácora de observaciones…
+                </div>
+              ) : observedObjects.length === 0 ? (
+                <div className="flex flex-col items-center justify-center gap-unit-4 py-unit-12 text-center">
+                  <FileText className="h-8 w-8 text-on-surface-variant" aria-hidden="true" />
+                  <div className="flex max-w-sm flex-col gap-unit-1">
+                    <h3 className="font-headline text-headline-md text-on-surface">
+                      Sin observaciones guardadas
+                    </h3>
+                    <p className="text-body-md text-on-surface-variant">
+                      Apuntá el telescopio hacia una región de interés en el mapa del cielo para
+                      iniciar tu catálogo personal.
+                    </p>
+                  </div>
+                  <Link href="/" className={PRIMARY_LINK_CLASS}>
+                    <Telescope className="h-3.5 w-3.5" aria-hidden="true" />
+                    Explorar el mapa
+                  </Link>
+                </div>
+              ) : (
+                <div className="grid flex-1 grid-cols-1 gap-unit-4 md:grid-cols-12">
+                  {/* Lista de objetos */}
+                  <div className="scrollbar-none flex max-h-[320px] flex-col gap-unit-2 overflow-y-auto pr-unit-1 md:col-span-4 md:max-h-[640px]">
+                    {observedObjects.map((obj) => {
+                      const isSelected = obj.id === activeSelectedId;
+                      const objCoords = formatCoordinates(obj.raDeg, obj.decDeg);
+                      return (
+                        <div
+                          key={obj.id}
+                          className={cn(
+                            "flex items-start gap-unit-1 rounded-control border p-unit-1 transition-colors duration-150 ease-out",
+                            isSelected
+                              ? "border-outline bg-surface-container-high"
+                              : "border-outline-variant bg-surface-container hover:bg-surface-container-high"
+                          )}
+                        >
+                          <button
+                            type="button"
+                            onClick={() => setSelectedObjectId(obj.id)}
+                            aria-pressed={isSelected}
+                            className="flex min-w-0 flex-1 flex-col gap-unit-1 rounded-[6px] p-unit-2 text-left"
+                          >
+                            <span className="flex items-center justify-between gap-unit-2">
+                              <span className="truncate font-label text-label-md text-on-surface">
+                                {obj.name}
+                              </span>
+                              <span className="shrink-0 font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                                {obj.notes.length}
+                              </span>
                             </span>
-                            <button
-                              type="button"
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                requestDeleteObject(obj);
-                              }}
-                              className="w-5 h-5 rounded-sm bg-transparent hover:bg-[#251515] border border-transparent hover:border-[#5C2B2B] text-[#9A9A92] hover:text-[#EF4444] flex items-center justify-center transition-colors cursor-pointer"
-                              title={`Eliminar "${obj.name}" y todas sus notas`}
-                            >
-                              <Trash2 className="w-3 h-3" />
-                            </button>
+                            <span className="truncate font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                              {obj.constellation} · {objCoords.raHms} {objCoords.decDms}
+                            </span>
+                          </button>
+
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon"
+                            onClick={() => requestDeleteObject(obj)}
+                            aria-label={`Eliminar ${obj.name} y todas sus notas`}
+                            title={`Eliminar "${obj.name}" y todas sus notas`}
+                            className="shrink-0"
+                          >
+                            <Trash2 className="h-4 w-4" aria-hidden="true" />
+                          </Button>
+                        </div>
+                      );
+                    })}
+                  </div>
+
+                  {/* Ficha comparativa y notas del objeto */}
+                  {selectedObject && (
+                    <div className="flex flex-col gap-unit-4 rounded-control border border-outline-variant bg-surface-container p-unit-4 md:col-span-8">
+                      <div className="flex flex-col justify-between gap-unit-3 border-b border-outline-variant pb-unit-3 sm:flex-row sm:items-start">
+                        <div className="flex min-w-0 flex-1 flex-col gap-unit-1">
+                          <span className="truncate font-mono text-mono-sm text-on-surface-variant">
+                            {selectedObject.categoryLabel}
+                          </span>
+                          <h3 className="break-words font-headline text-headline-md text-on-surface">
+                            {selectedObject.name}
+                          </h3>
+                          <span className="truncate font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                            {selectedObject.constellation} · {selectedObject.distance}
+                          </span>
+                        </div>
+
+                        <div className="flex shrink-0 flex-wrap items-center gap-unit-2 self-start">
+                          <Link
+                            href={`/analyze?ra=${selectedObject.raDeg.toFixed(5)}&dec=${selectedObject.decDeg.toFixed(5)}&fov=${selectedObject.fovDeg.toFixed(3)}`}
+                            title="Ir a analizar este objeto con el espectrógrafo del Laboratorio"
+                            className={PRIMARY_LINK_CLASS}
+                          >
+                            <Telescope className="h-3.5 w-3.5" aria-hidden="true" />
+                            Analizar
+                            <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                          </Link>
+
+                          <Button
+                            type="button"
+                            variant="danger"
+                            size="sm"
+                            onClick={() => requestDeleteObject(selectedObject)}
+                            title={`Eliminar "${selectedObject.name}" y todas sus notas`}
+                          >
+                            <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                            Eliminar objeto
+                          </Button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-unit-3 sm:grid-cols-2">
+                        <div className="flex flex-col gap-unit-1 rounded-control border border-outline-variant bg-surface-container-low p-unit-3">
+                          <span className="flex items-center gap-unit-2 text-body-sm text-on-surface-variant">
+                            <Layers className="h-3.5 w-3.5" aria-hidden="true" />
+                            Tipo de formación
+                          </span>
+                          <p className="text-body-sm leading-relaxed text-on-surface">
+                            {selectedObject.formation}
+                          </p>
+                        </div>
+
+                        <div className="flex flex-col gap-unit-1 rounded-control border border-outline-variant bg-surface-container-low p-unit-3">
+                          <span className="flex items-center gap-unit-2 text-body-sm text-on-surface-variant">
+                            <Compass className="h-3.5 w-3.5" aria-hidden="true" />
+                            Dimensión y tamaño
+                          </span>
+                          <p className="font-mono text-mono-md text-on-surface tabular-nums">
+                            {selectedObject.sizeDisplay}
+                          </p>
+                          <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                            {selectedObject.raDeg.toFixed(3)}°, {selectedObject.decDeg.toFixed(3)}°
+                          </span>
+                        </div>
+
+                        <div className="flex flex-col gap-unit-2 rounded-control border border-outline-variant bg-surface-container-low p-unit-3 sm:col-span-2">
+                          <span className="flex items-center gap-unit-2 text-body-sm text-on-surface-variant">
+                            <Atom className="h-3.5 w-3.5" aria-hidden="true" />
+                            Composición química y líneas espectrales
+                          </span>
+                          <div className="flex flex-wrap gap-unit-1">
+                            {selectedObject.detectedElements.map((el, i) => (
+                              <DataChip key={i}>{el}</DataChip>
+                            ))}
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 text-[9.5px] font-mono text-[#9A9A92]">
-                          <span>{obj.constellation}</span>
-                          <span>•</span>
-                          <span>{formatCoordinates(obj.raDeg, obj.decDeg).raHms} {formatCoordinates(obj.raDeg, obj.decDeg).decDms}</span>
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-
-                {/* Panel de Detalle y Comparativa Astrofísica (7 cols) */}
-                {selectedObject && (
-                  <div className="md:col-span-7 flex flex-col gap-4 p-4 bg-[#101015] border border-[#2B2B31] overflow-hidden">
-                    {/* Encabezado del Objeto - Layout flexible anti-desbordamiento */}
-                    <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-[#2B2B31]">
-                      <div className="min-w-0 flex-1">
-                        <div className="text-[9.5px] uppercase tracking-wider text-[#506385] font-semibold truncate">
-                          {selectedObject.categoryLabel}
-                        </div>
-                        <h3 className="text-sm font-semibold tracking-wide uppercase text-[#F1F0E1] break-words">
-                          {selectedObject.name}
-                        </h3>
-                        <div className="text-[10px] text-[#9A9A92] font-mono truncate">
-                          Constelación: {selectedObject.constellation} · Distancia: {selectedObject.distance}
-                        </div>
                       </div>
 
-                      {/* Acciones del Objeto: Analizar y Eliminar */}
-                      <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto flex-wrap">
-                        <Link
-                          href={`/analyze?ra=${selectedObject.raDeg.toFixed(5)}&dec=${selectedObject.decDeg.toFixed(5)}&fov=${selectedObject.fovDeg.toFixed(3)}`}
-                          className="px-2.5 sm:px-3 py-1.5 bg-[#506385] hover:bg-[#5E749C] text-[#F1F0E1] text-[10px] sm:text-[10.5px] uppercase tracking-[0.14em] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer border border-[#506385]"
-                          title="Ir a analizar este objeto con el espectrógrafo del Laboratorio"
-                        >
-                          <Telescope className="w-3.5 h-3.5 text-[#F1F0E1]" />
-                          <span>ANALIZAR</span>
-                          <ExternalLink className="w-3 h-3 text-[#F1F0E1]" />
-                        </Link>
-
-                        <button
-                          type="button"
-                          onClick={() => requestDeleteObject(selectedObject)}
-                          className="px-2.5 sm:px-3 py-1.5 bg-[#251515] hover:bg-[#381A1A] text-[#FCA5A5] hover:text-[#EF4444] border border-[#5C2B2B] hover:border-[#EF4444] text-[10px] sm:text-[10.5px] uppercase tracking-[0.12em] font-semibold transition-colors flex items-center gap-1.5 cursor-pointer"
-                          title={`Eliminar "${selectedObject.name}" y todas sus notas`}
-                        >
-                          <Trash2 className="w-3.5 h-3.5 text-[#EF4444]" />
-                          <span>ELIMINAR OBJETO</span>
-                        </button>
-                      </div>
-                    </div>
-
-                    {/* Ficha Astrofísica Comparativa: Formación, Químicos, Tamaño */}
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                      {/* Formación Cósmica */}
-                      <div className="p-3 bg-[#17171C] border border-[#2B2B31] flex flex-col gap-1">
-                        <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-[#506385] font-semibold">
-                          <Layers className="w-3 h-3 text-[#506385]" />
-                          <span>TIPO DE FORMACIÓN</span>
+                      <div className="flex flex-1 flex-col gap-unit-2 border-t border-outline-variant pt-unit-3">
+                        <div className="flex items-center justify-between gap-unit-2">
+                          <span className="flex items-center gap-unit-2 text-body-sm text-on-surface-variant">
+                            <FileText className="h-3.5 w-3.5" aria-hidden="true" />
+                            Notas registradas
+                          </span>
+                          <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                            {selectedObject.notes.length}
+                          </span>
                         </div>
-                        <p className="text-[11px] text-[#F1F0E1] leading-relaxed">
-                          {selectedObject.formation}
-                        </p>
-                      </div>
 
-                      {/* Extensión y Dimensiones */}
-                      <div className="p-3 bg-[#17171C] border border-[#2B2B31] flex flex-col gap-1">
-                        <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-[#506385] font-semibold">
-                          <Compass className="w-3 h-3 text-[#506385]" />
-                          <span>DIMENSIÓN Y TAMAÑO</span>
-                        </div>
-                        <p className="text-[11px] text-[#F1F0E1] font-mono leading-relaxed">
-                          {selectedObject.sizeDisplay}
-                        </p>
-                        <span className="text-[9.5px] text-[#9A9A92] font-mono">
-                          Coords: {selectedObject.raDeg.toFixed(3)}°, {selectedObject.decDeg.toFixed(3)}°
-                        </span>
-                      </div>
-
-                      {/* Composición Química Espectral */}
-                      <div className="sm:col-span-2 p-3 bg-[#17171C] border border-[#2B2B31] flex flex-col gap-2">
-                        <div className="flex items-center gap-1.5 text-[10px] uppercase tracking-wider text-[#506385] font-semibold">
-                          <Atom className="w-3 h-3 text-[#506385]" />
-                          <span>COMPOSICIÓN QUÍMICA Y LÍNEAS ESPECTRALES</span>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {selectedObject.detectedElements.map((el, i) => (
-                            <span
-                              key={i}
-                              className="px-2 py-0.5 bg-[#101015] border border-[#3A3A42] text-[10.5px] text-[#F1F0E1] font-mono uppercase tracking-wider"
+                        <div className="scrollbar-none flex max-h-48 flex-col gap-unit-2 overflow-y-auto pr-unit-1">
+                          {selectedObject.notes.map((note) => (
+                            <div
+                              key={note.id}
+                              className="flex items-start justify-between gap-unit-3 rounded-control border border-outline-variant bg-surface-container-low p-unit-3"
                             >
-                              {el}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-
-                    {/* Bitácora de Observaciones Personales para este Objeto */}
-                    <div className="flex-1 flex flex-col gap-2 pt-2 border-t border-[#2B2B31]">
-                      <div className="flex items-center justify-between text-[10px] uppercase tracking-wider text-[#9A9A92]">
-                        <span className="flex items-center gap-1">
-                          <FileText className="w-3 h-3 text-[#506385]" />
-                          <span>NOTAS REGISTRADAS EN ESTE OBJETO ({selectedObject.notes.length})</span>
-                        </span>
-                      </div>
-
-                      <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
-                        {selectedObject.notes.map((note) => (
-                          <div
-                            key={note.id}
-                            className="p-2.5 bg-[#17171C] border border-[#2B2B31] flex items-start justify-between gap-3 text-xs"
-                          >
-                            <div className="flex-1 space-y-1 min-w-0">
-                              <div className="flex items-center gap-2 text-[9px] font-mono text-[#9A9A92]">
-                                <Clock className="w-3 h-3 text-[#506385]" />
-                                <span>{new Date(note.createdAt).toLocaleDateString()}</span>
-                                <span>•</span>
-                                <span>
+                              <div className="flex min-w-0 flex-1 flex-col gap-unit-1">
+                                <span className="flex items-center gap-unit-2 font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                                  <Clock className="h-3 w-3" aria-hidden="true" />
+                                  {new Date(note.createdAt).toLocaleDateString()} ·{" "}
                                   {new Date(note.createdAt).toLocaleTimeString([], {
                                     hour: "2-digit",
                                     minute: "2-digit",
                                   })}
                                 </span>
+                                <p className="break-words text-body-sm text-on-surface">{note.body}</p>
                               </div>
-                              <p className="text-[11px] text-[#F1F0E1] uppercase tracking-wide leading-relaxed break-words">
-                                {note.body}
-                              </p>
-                            </div>
 
-                            <button
-                              type="button"
-                              onClick={() => requestDeleteNote(note)}
-                              className="w-6 h-6 rounded-sm bg-[#101015] border border-[#2B2B31] hover:border-[#EF4444] text-[#9A9A92] hover:text-[#EF4444] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
-                              title="Eliminar esta observación"
-                            >
-                              <Trash2 className="w-3 h-3" />
-                            </button>
-                          </div>
-                        ))}
+                              <Button
+                                type="button"
+                                variant="ghost"
+                                size="icon"
+                                onClick={() => requestDeleteNote(note)}
+                                aria-label="Eliminar esta observación"
+                                title="Eliminar esta observación"
+                                className="shrink-0"
+                              >
+                                <Trash2 className="h-4 w-4" aria-hidden="true" />
+                              </Button>
+                            </div>
+                          ))}
+                        </div>
                       </div>
                     </div>
-                  </div>
-                )}
-              </div>
-            )}
-          </div>
-        </section>
+                  )}
+                </div>
+              )}
+            </Card>
+          </section>
+        </div>
       </main>
 
-      {/* Modal Técnico de Confirmación de Eliminación */}
+      {/* Modal de confirmación de eliminación */}
       <ConfirmDeleteModal
         isOpen={deleteModalState.isOpen}
         title={deleteModalState.title}

@@ -1,0 +1,332 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil de Operador — AetherScope</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F4F4F5',
+        'on-primary': '#0C0D0F',
+        'secondary': '#23252A',
+        'on-secondary': '#F4F4F5',
+        'surface': '#0C0D0F',
+        'surface-dim': '#090A0B',
+        'surface-container-low': '#131417',
+        'surface-container': '#1A1B1F',
+        'surface-container-high': '#23252A',
+        'surface-container-highest': '#2C2E34',
+        'on-surface': '#F4F4F5',
+        'on-surface-variant': '#A1A4AA',
+        'outline': '#52555C',
+        'outline-variant': '#2A2C32',
+        'error': '#E56B6B',
+        'on-error': '#101010',
+        'success': '#4EA37A',
+        'on-success': '#131313',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-5': '20px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+        'unit-12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'wordmark': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'wordmark': ['13px', { lineHeight: '18px', letterSpacing: '3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] w-full bg-surface flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Barra superior -->
+    <header class="w-full border-b border-outline-variant bg-surface-container-low px-unit-6 py-unit-4 flex items-center justify-between">
+      <div class="flex items-center gap-unit-4">
+        <a href="#observatorio" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Observatorio</span>
+        </a>
+        <div class="flex items-center gap-unit-2">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="#F4F4F5" stroke-width="1.5"></circle>
+            <path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="#F4F4F5" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="12" cy="12" r="2.5" stroke="#F4F4F5" stroke-width="1.5"></circle>
+          </svg>
+          <span class="font-headline text-wordmark text-on-surface" data-design-text-token="wordmark">AETHERSCOPE</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-unit-3">
+        <button id="btn-toggle-empty" type="button" class="px-unit-3 py-unit-2 rounded bg-surface-container border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm">
+          Alternar estado vacío
+        </button>
+        <button type="button" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded bg-surface-container border border-outline-variant text-on-surface hover:bg-surface-container-high font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">logout</span>
+          <span data-design-text-token="label-md">Cerrar sesión</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="max-w-5xl w-full mx-auto px-unit-6 py-unit-8 grid grid-cols-1 lg:grid-cols-12 gap-unit-6">
+      <!-- Columna izquierda: Identidad procedural + Seguridad -->
+      <aside class="lg:col-span-4 flex flex-col gap-unit-5">
+        <section class="rounded-md bg-surface-container-low border border-outline-variant p-unit-5 flex flex-col gap-unit-4">
+          <div class="flex items-center gap-unit-4">
+            <!-- Avatar generado proceduralmente (constelación abstracta) -->
+            <div class="w-20 h-20 rounded-md bg-surface-dim border border-outline-variant flex items-center justify-center shrink-0">
+              <svg id="constellation-avatar" width="64" height="64" viewBox="0 0 64 64" fill="none" aria-label="Avatar de constelación abstracta">
+                <polyline points="12,48 24,20 40,28 52,14" stroke="#A1A4AA" stroke-width="1"></polyline>
+                <line x1="24" y1="20" x2="34" y2="46" stroke="#A1A4AA" stroke-width="1"></line>
+                <circle cx="12" cy="48" r="2.2" fill="#F4F4F5"></circle>
+                <circle cx="24" cy="20" r="2.8" fill="#F4F4F5"></circle>
+                <circle cx="40" cy="28" r="2" fill="#F4F4F5"></circle>
+                <circle cx="52" cy="14" r="2.5" fill="#F4F4F5"></circle>
+                <circle cx="34" cy="46" r="1.8" fill="#F4F4F5"></circle>
+              </svg>
+            </div>
+            <div class="flex flex-col gap-unit-1">
+              <h1 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">e.hubble</h1>
+              <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">elena.hubble@observatorio.es</span>
+              <button id="btn-regen-avatar" type="button" class="mt-unit-1 inline-flex items-center gap-unit-1 text-label-sm text-on-surface hover:underline self-start">
+                <span class="material-symbols-outlined text-[15px]" aria-hidden="true">refresh</span>
+                <span data-design-text-token="label-sm">Regenerar constelación</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Seguridad y cambio de contraseña por email con cooldown visible -->
+        <section class="rounded-md bg-surface-container-low border border-outline-variant p-unit-5 flex flex-col gap-unit-4">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Seguridad de cuenta</h2>
+          <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            Solicitá un enlace de cambio de contraseña enviado a tu correo institucional verificado.
+          </p>
+          <div class="flex flex-col gap-unit-2">
+            <button type="button" disabled class="w-full py-unit-2 px-unit-4 rounded bg-surface-container border border-outline-variant text-on-surface-variant cursor-not-allowed font-label text-label-md">
+              <span data-design-text-token="label-md">Enviar enlace de cambio</span>
+            </button>
+            <div class="flex items-center justify-between text-body-sm">
+              <span class="text-on-surface-variant" data-design-text-token="body-sm">Enlace enviado recientemente</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">04:32</span>
+            </div>
+          </div>
+        </section>
+      </aside>
+
+      <!-- Columna derecha: Catálogo personal agrupado + Notas -->
+      <section class="lg:col-span-8 flex flex-col gap-unit-6">
+        <div id="profile-populated" class="flex flex-col gap-unit-6">
+          <!-- Catálogo personal de observaciones agrupado por objeto -->
+          <div class="flex flex-col gap-unit-4">
+            <header class="flex items-baseline justify-between">
+              <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Catálogo personal de observaciones</h2>
+              <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">2 objetos · 5 capturas</span>
+            </header>
+
+            <div class="flex flex-col gap-unit-4">
+              <!-- Objeto 1: M16 -->
+              <article class="rounded-md bg-surface-container-low border border-outline-variant p-unit-5 flex flex-col gap-unit-4">
+                <header class="flex items-start justify-between gap-unit-4">
+                  <div>
+                    <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pilares de la Creación (M16)</h3>
+                    <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Serpens · 3 capturas · Óptico DSS2 / JWST / AllWISE</p>
+                  </div>
+                  <div class="flex items-center gap-unit-2">
+                    <button type="button" class="px-unit-3 py-unit-2 rounded bg-primary text-on-primary font-label text-label-sm">
+                      <span data-design-text-token="label-sm">Analizar</span>
+                    </button>
+                    <button type="button" class="px-unit-3 py-unit-2 rounded bg-surface-container-high border border-outline-variant text-error font-label text-label-sm hover:bg-error hover:text-on-error">
+                      <span data-design-text-token="label-sm">Eliminar objeto</span>
+                    </button>
+                  </div>
+                </header>
+
+                <!-- Ficha comparativa -->
+                <div class="grid grid-cols-3 gap-unit-3 pt-unit-3 border-t border-outline-variant">
+                  <div>
+                    <span class="text-body-sm text-on-surface-variant block" data-design-text-token="body-sm">Última confianza</span>
+                    <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">91.5%</span>
+                  </div>
+                  <div>
+                    <span class="text-body-sm text-on-surface-variant block" data-design-text-token="body-sm">Banda líder</span>
+                    <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">JWST NIRCam</span>
+                  </div>
+                  <div>
+                    <span class="text-body-sm text-on-surface-variant block" data-design-text-token="body-sm">Régimen</span>
+                    <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">8 200 K</span>
+                  </div>
+                </div>
+              </article>
+
+              <!-- Objeto 2: M104 -->
+              <article class="rounded-md bg-surface-container-low border border-outline-variant p-unit-5 flex flex-col gap-unit-4">
+                <header class="flex items-start justify-between gap-unit-4">
+                  <div>
+                    <h3 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sombrero (M104)</h3>
+                    <p class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Virgo · 2 capturas · Óptico DSS2 / Gaia</p>
+                  </div>
+                  <div class="flex items-center gap-unit-2">
+                    <button type="button" class="px-unit-3 py-unit-2 rounded bg-primary text-on-primary font-label text-label-sm">
+                      <span data-design-text-token="label-sm">Analizar</span>
+                    </button>
+                    <button type="button" class="px-unit-3 py-unit-2 rounded bg-surface-container-high border border-outline-variant text-error font-label text-label-sm hover:bg-error hover:text-on-error">
+                      <span data-design-text-token="label-sm">Eliminar objeto</span>
+                    </button>
+                  </div>
+                </header>
+
+                <div class="grid grid-cols-3 gap-unit-3 pt-unit-3 border-t border-outline-variant">
+                  <div>
+                    <span class="text-body-sm text-on-surface-variant block" data-design-text-token="body-sm">Última confianza</span>
+                    <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">88.2%</span>
+                  </div>
+                  <div>
+                    <span class="text-body-sm text-on-surface-variant block" data-design-text-token="body-sm">Banda líder</span>
+                    <span class="font-mono text-mono-md text-on-surface" data-design-text-token="mono-md">Óptico DSS2</span>
+                  </div>
+                  <div>
+                    <span class="text-body-sm text-on-surface-variant block" data-design-text-token="body-sm">Régimen</span>
+                    <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">4 900 K</span>
+                  </div>
+                </div>
+              </article>
+            </div>
+          </div>
+
+          <!-- Lista de notas con borrado por modal de confirmación propio -->
+          <div class="flex flex-col gap-unit-3">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Notas de bitácora</h2>
+            <ul class="rounded-md bg-surface-container-low border border-outline-variant divide-y divide-outline-variant">
+              <li class="p-unit-4 flex items-center justify-between gap-unit-4">
+                <div class="flex flex-col gap-unit-1">
+                  <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">M16 · 05:42 UTC</span>
+                  <p class="text-body-md text-on-surface" data-design-text-token="body-md">Pico de emisión [O III] confirmado en columna norte.</p>
+                </div>
+                <button type="button" onclick="document.getElementById(&#39;delete-note-modal&#39;).showModal()" aria-label="Eliminar nota" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-error">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </li>
+              <li class="p-unit-4 flex items-center justify-between gap-unit-4">
+                <div class="flex flex-col gap-unit-1">
+                  <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">M104 · Ayer 23:15 UTC</span>
+                  <p class="text-body-md text-on-surface" data-design-text-token="body-md">Banda de polvo ecuatorial nítida en DSS2-Red.</p>
+                </div>
+                <button type="button" onclick="document.getElementById(&#39;delete-note-modal&#39;).showModal()" aria-label="Eliminar nota" class="inline-flex items-center justify-center w-8 h-8 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-error">
+                  <span class="material-symbols-outlined text-[18px]" aria-hidden="true">delete</span>
+                </button>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Estado vacío -->
+        <div id="profile-empty" class="hidden rounded-md bg-surface-container-low border border-outline-variant p-unit-12 flex-col items-center justify-center text-center gap-unit-4">
+          <span class="material-symbols-outlined text-[32px] text-on-surface-variant" aria-hidden="true">explore</span>
+          <div class="flex flex-col gap-unit-1 max-w-sm">
+            <h2 class="font-headline text-headline-md text-on-surface" data-design-text-token="headline-md">Sin observaciones guardadas</h2>
+            <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
+              Apuntá el telescopio hacia una región de interés en el mapa del cielo para iniciar tu catálogo personal.
+            </p>
+          </div>
+          <button type="button" class="px-unit-4 py-unit-2 rounded bg-primary text-on-primary font-label text-label-md">
+            <span data-design-text-token="label-md">Explorar el mapa</span>
+          </button>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Modal propio de confirmación para borrar nota -->
+  <dialog id="delete-note-modal" role="alertdialog" aria-labelledby="del-title" class="rounded-lg bg-surface-container border border-outline-variant p-unit-6 text-on-surface max-w-sm w-full backdrop:bg-surface-dim/80">
+    <h2 id="del-title" class="font-headline text-headline-md text-on-surface mb-unit-2" data-design-text-token="headline-md">¿Eliminar nota de bitácora?</h2>
+    <p class="text-body-md text-on-surface-variant mb-unit-5" data-design-text-token="body-md">
+      Esta acción elimina permanentemente el registro seleccionado de tu historial de observaciones.
+    </p>
+    <div class="flex justify-end gap-unit-2">
+      <button type="button" onclick="document.getElementById(&#39;delete-note-modal&#39;).close()" class="px-unit-3 py-unit-2 rounded bg-surface-container-high border border-outline-variant text-on-surface font-label text-label-md">Conservar</button>
+      <button type="button" onclick="document.getElementById(&#39;delete-note-modal&#39;).close()" class="px-unit-4 py-unit-2 rounded bg-error text-on-error font-label text-label-md">Eliminar nota</button>
+    </div>
+  </dialog>
+
+  <script>
+    document.getElementById('btn-regen-avatar').addEventListener('click', () => {
+      const svg = document.getElementById('constellation-avatar');
+      const pts = Array.from({length: 5}, () => [
+        Math.floor(10 + Math.random() * 44),
+        Math.floor(10 + Math.random() * 44)
+      ]);
+      const poly = pts.map(p => p.join(',')).join(' ');
+      svg.innerHTML = `<polyline points="${poly}" stroke="#A1A4AA" stroke-width="1" fill="none"/>` +
+        pts.map((p, i) => `<circle cx="${p[0]}" cy="${p[1]}" r="${i % 2 === 0 ? 2.5 : 1.8}" fill="#F4F4F5"/>`).join('');
+    });
+
+    const toggleEmpty = document.getElementById('btn-toggle-empty');
+    const pop = document.getElementById('profile-populated');
+    const emp = document.getElementById('profile-empty');
+    toggleEmpty.addEventListener('click', () => {
+      const showEmpty = emp.classList.contains('hidden');
+      emp.classList.toggle('hidden', !showEmpty);
+      emp.classList.toggle('flex', showEmpty);
+      pop.classList.toggle('hidden', showEmpty);
+    });
+  </script>
+
+
+</body></html>

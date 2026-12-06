@@ -54,4 +54,5 @@ export function getAuthService(): AuthService {
 export const defaultAuthService: AuthService = getAuthService();
 
 export * from './types';
+export * from './displayName';
 export * from './supabaseAuthService';

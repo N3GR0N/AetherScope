@@ -7,12 +7,15 @@ import {
   formatFov,
   getConstellation,
 } from "@/lib/astronomy/coordinates";
-import { ChevronDown, ChevronUp, Radio } from "lucide-react";
+import { ChevronDown, ChevronUp } from "lucide-react";
+import { cn } from "@/lib/utils/cn";
 
 interface CoordinateOverlayProps {
   ra?: number;
   dec?: number;
   fov?: number;
+  /** Dentro del contenedor inferior compartido: deja de posicionarse solo. */
+  embedded?: boolean;
 }
 
 export default function CoordinateOverlay(props: CoordinateOverlayProps = {}) {
@@ -27,119 +30,93 @@ export default function CoordinateOverlay(props: CoordinateOverlayProps = {}) {
   const fovInfo = formatFov(fov);
   const constellation = getConstellation(ra, dec);
 
-  // Extract clean numerical fov for hero readout
   const fovNumber = fovInfo.value;
   const fovUnit = fovInfo.unit.toUpperCase();
 
   return (
     <aside
-      aria-label="Telemetría de Coordenadas Astronómicas y Órbita"
-      className="fixed top-16 left-2.5 right-2.5 sm:left-4 sm:right-auto md:top-auto md:bottom-5 md:left-5 md:right-auto z-30 w-auto sm:w-[340px] md:w-[350px] max-w-[calc(100vw-1.25rem)] pointer-events-auto flex flex-col font-[family-name:var(--font-proto)] select-none"
+      aria-label="Telemetría J2000.0"
+      className={cn(
+        "pointer-events-auto flex select-none flex-col gap-unit-2",
+        props.embedded ? "relative w-full sm:w-[350px]" : "fixed bottom-unit-5 left-unit-5 z-30 w-[350px]"
+      )}
     >
-      {/* ── Mobile Compact HUD Toggle Bar (Only visible on < md) ── */}
+      {/* Barra compacta móvil */}
       <button
         type="button"
         onClick={() => setIsMobileExpanded((v) => !v)}
-        className="md:hidden flex items-center justify-between bg-[#1A1A1F]/95 backdrop-blur-xs border border-[#2B2B31] px-3 py-2 text-[10px] tracking-wider text-[#F1F0E1] cursor-pointer shadow-lg w-full"
+        className="flex w-full items-center justify-between rounded-control border border-outline-variant bg-surface-container/85 px-unit-3 py-unit-2 text-left backdrop-blur-md md:hidden"
+        aria-expanded={isMobileExpanded}
       >
-        <div className="flex items-center gap-2 truncate">
-          <span className="w-1.5 h-1.5 rounded-full bg-[#506385] animate-pulse shrink-0" />
-          <span className="font-semibold text-[#F1F0E1] shrink-0">J2000</span>
-          <span className="text-[#9A9A92] truncate tabular-nums">
+        <span className="flex min-w-0 items-center gap-unit-2">
+          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />
+          <span className="shrink-0 font-label text-label-sm text-on-surface">J2000.0</span>
+          <span className="truncate font-mono text-mono-sm text-on-surface-variant tabular-nums">
             {coords.raHms} {coords.decDms}
           </span>
-          <span className="text-[#506385] font-bold shrink-0 tabular-nums">
-            FOV {fovNumber}{fovUnit}
+          <span className="shrink-0 font-mono text-mono-sm text-on-surface tabular-nums">
+            {fovNumber} {fovUnit}
           </span>
-        </div>
-        <div className="flex items-center gap-1 text-[9px] text-[#9A9A92] shrink-0 ml-1.5">
-          <span>{isMobileExpanded ? "CERRAR" : "TELEMETRÍA"}</span>
-          {isMobileExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-        </div>
+        </span>
+        <span className="ml-unit-2 flex shrink-0 items-center gap-unit-1 font-label text-label-sm text-on-surface-variant">
+          {isMobileExpanded ? "Cerrar" : "Telemetría"}
+          {isMobileExpanded ? (
+            <ChevronUp className="h-4 w-4" aria-hidden="true" />
+          ) : (
+            <ChevronDown className="h-4 w-4" aria-hidden="true" />
+          )}
+        </span>
       </button>
 
-      {/* ── Detailed Telemetry Cards (Collapsible on < md, Always visible on >= md) ── */}
-      <div className={`${isMobileExpanded ? "flex" : "hidden md:flex"} flex-col gap-2 mt-2 md:mt-0`}>
-        {/* ── CARD 1: SISTEMA J2000.0 Y COORDENADAS ── */}
-        <div className="bg-[#1A1A1F] border border-[#2B2B31] p-3 sm:p-3.5 flex flex-col gap-2.5 shadow-xl">
-          {/* Top Header: System & Constellation */}
-          <div className="flex items-center justify-between text-[10px] tracking-[0.16em] uppercase">
-            <span className="text-[#F1F0E1] font-semibold flex items-center gap-1.5">
-              <Radio className="w-3 h-3 text-[#506385]" />
-              <span>SISTEMA J2000.0</span>
-            </span>
-            <span className="text-[#9A9A92] truncate max-w-[150px]">
-              {constellation}
-            </span>
+      <div className={cn("flex-col gap-unit-2", isMobileExpanded ? "flex" : "hidden md:flex")}>
+        {/* Panel de coordenadas y campo de visión */}
+        <section className="flex flex-col gap-unit-3 rounded-card border border-outline-variant bg-surface-container/85 p-unit-4 backdrop-blur-md">
+          <div className="flex items-baseline justify-between gap-unit-4 border-b border-outline-variant pb-unit-2">
+            <span className="font-label text-label-sm text-on-surface-variant">Época J2000.0</span>
+            <span className="truncate font-label text-label-md text-on-surface">{constellation}</span>
           </div>
 
-          {/* 2-column Coordinates Grid */}
-          <div className="grid grid-cols-2 gap-3 pt-0.5">
-            {/* RA */}
-            <div className="space-y-0.5">
-              <span className="text-[9px] uppercase tracking-[0.14em] text-[#9A9A92] block">
-                Ascensión Recta
-              </span>
-              <div className="text-[12.5px] sm:text-[13px] text-[#F1F0E1] font-medium tabular-nums">
+          <div className="grid grid-cols-2 gap-unit-4">
+            <div className="flex flex-col gap-unit-1">
+              <span className="text-body-sm text-on-surface-variant">Ascensión recta</span>
+              <span className="font-mono text-mono-md text-on-surface tabular-nums">
                 {coords.raHms}
-              </div>
-              <div className="text-[10px] text-[#9A9A92] tabular-nums">
+              </span>
+              <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                 {coords.raDegrees}
-              </div>
-            </div>
-
-            {/* Dec */}
-            <div className="space-y-0.5">
-              <span className="text-[9px] uppercase tracking-[0.14em] text-[#9A9A92] block">
-                Declinación
               </span>
-              <div className="text-[12.5px] sm:text-[13px] text-[#F1F0E1] font-medium tabular-nums">
+            </div>
+            <div className="flex flex-col gap-unit-1">
+              <span className="text-body-sm text-on-surface-variant">Declinación</span>
+              <span className="font-mono text-mono-md text-on-surface tabular-nums">
                 {coords.decDms}
-              </div>
-              <div className="text-[10px] text-[#9A9A92] tabular-nums">
+              </span>
+              <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                 {coords.decDegrees}
-              </div>
+              </span>
             </div>
           </div>
-        </div>
 
-        {/* ── CARD 2 & 3: ESCALA FOV & ESTADO ORBITAL ── */}
-        <div className="grid grid-cols-2 gap-2">
-          {/* Escala (FOV) Card in --accent */}
-          <div className="bg-[#506385] border border-[#506385] p-3 sm:p-3.5 flex flex-col justify-between min-h-[85px] sm:min-h-[90px] shadow-lg">
-            <span className="text-[9px] uppercase tracking-[0.16em] text-[#F1F0E1]/80 block">
-              ESCALA (FOV)
+          <div className="flex items-center justify-between border-t border-outline-variant pt-unit-2">
+            <span className="text-body-sm text-on-surface-variant">Campo de visión (FOV)</span>
+            <span className="font-mono text-mono-md text-on-surface tabular-nums">
+              {fovNumber} {fovUnit}
             </span>
-            <div className="flex items-baseline gap-1.5 mt-2">
-              <span className="text-[30px] sm:text-[34px] font-bold text-[#F1F0E1] leading-none tabular-nums">
-                {fovNumber}
-              </span>
-              <span className="text-[10px] text-[#F1F0E1]/80 uppercase tracking-wider font-medium">
-                / {fovUnit}
-              </span>
-            </div>
           </div>
+        </section>
 
-          {/* Space Telescope Orbital Status */}
-          <div className="bg-[#1A1A1F] border border-[#2B2B31] p-3 sm:p-3.5 flex flex-col justify-between min-h-[85px] sm:min-h-[90px] shadow-lg">
-            <div className="flex items-center justify-between">
-              <span className="text-[9px] uppercase tracking-[0.14em] text-[#F1F0E1] font-semibold truncate max-w-[110px]">
-                {activeTelescope.name}
-              </span>
-              <div className="w-1.5 h-1.5 bg-[#F1F0E1] shrink-0" />
-            </div>
-
-            <div className="space-y-0.5 my-1">
-              <div className="text-[8.5px] text-[#9A9A92] uppercase leading-tight line-clamp-1">
-                {activeTelescope.orbitType}
-              </div>
-            </div>
-
-            <div className="text-[12px] text-[#F1F0E1] font-medium tabular-nums truncate">
-              {activeTelescope.altitudeInfo.split(" ")[0]} <span className="text-[9px] text-[#9A9A92]">KM</span>
-            </div>
+        {/* Tarjeta del telescopio activo */}
+        <article className="hidden w-full flex-col gap-unit-2 rounded-card border border-outline-variant bg-surface-container/85 p-unit-4 backdrop-blur-md sm:flex">
+          <div className="flex items-baseline justify-between gap-unit-2">
+            <h2 className="font-title text-title-md text-on-surface">Telescopio activo</h2>
+            <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
+              {activeTelescope.altitudeInfo.split(" ")[0]}
+            </span>
           </div>
-        </div>
+          <p className="text-body-sm text-on-surface-variant">
+            {activeTelescope.name} · {activeTelescope.orbitType}
+          </p>
+        </article>
       </div>
     </aside>
   );

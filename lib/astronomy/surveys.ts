@@ -15,8 +15,6 @@ export interface SpectralSurvey {
   wavelengthBand: string;
   spectralRange: string;
   frequency: string;
-  accentColor: string;
-  tagColor: string;
   description: string;
   astrophysicalFocus: string;
   keyEmissions: string[];
@@ -132,8 +130,6 @@ export const HST_COLOR_SURVEY: SpectralSurvey = {
   wavelengthBand: 'Óptico Compuesto (ACS/WFC3)',
   spectralRange: '390 nm – 850 nm',
   frequency: '350 THz – 770 THz',
-  accentColor: '#38BDF8',
-  tagColor: 'text-sky-400 border-sky-500/30 bg-sky-500/10',
   description: 'Datos fotométricos de alta resolución angular de las cámaras ACS y WFC3 del telescopio espacial Hubble.',
   astrophysicalFocus: 'Gas de emisión ionizado, polvo oscuro y fotosferas estelares resueltas.',
   keyEmissions: ['Hα (656.3 nm)', '[O III] (500.7 nm)', '[S II] (671.6 nm)'],
@@ -150,8 +146,6 @@ export const NASA_COMPOSITE_SURVEY: SpectralSurvey = {
   wavelengthBand: 'Compuesto Multiespectral Difusión Pública',
   spectralRange: '0.4 µm – 4.4 µm (Hubble Óptico + JWST NIRCam)',
   frequency: '68 THz – 750 THz',
-  accentColor: '#506385',
-  tagColor: 'text-[#F1F0E1] border-[#3A3A42] bg-[#17171C]',
   description: 'Fusión oficial de difusión pública de la NASA combinando el gas de emisión en color óptico de Hubble con la penetración estelar nítida en el infrarrojo de JWST.',
   astrophysicalFocus: 'Pilares de fotoevaporación, protoestrellas embebidas y chorros bipolares.',
   keyEmissions: ['Hubble ACS/WFC3', 'JWST NIRCam F090W/F187N', 'F200W', 'F444W'],
@@ -169,8 +163,6 @@ export const SPECTRAL_SURVEYS: SpectralSurvey[] = [
     wavelengthBand: 'Espectro Visible (Luz Óptica)',
     spectralRange: '380 nm – 750 nm',
     frequency: '400 THz – 790 THz',
-    accentColor: '#38BDF8', // Cyan Ice
-    tagColor: 'text-sky-400 border-sky-500/30 bg-sky-500/10',
     description: 'La visión humana proyectada al cosmos: fotosferas estelares y gas ionizado resplandeciente.',
     astrophysicalFocus: 'Estructuras de brazos espirales, nebulosas de reflexión y cúmulos abiertos.',
     keyEmissions: ['Hα (656.3 nm)', '[O III] (500.7 nm)', '[N II] (658.4 nm)'],
@@ -186,8 +178,6 @@ export const SPECTRAL_SURVEYS: SpectralSurvey[] = [
     wavelengthBand: 'Flujo Fotométrico G / Densidad Estelar',
     spectralRange: '330 nm – 1050 nm (Banda G)',
     frequency: '285 THz – 909 THz',
-    accentColor: '#34D399', // Emerald Precision
-    tagColor: 'text-emerald-400 border-emerald-500/30 bg-emerald-500/10',
     description: 'Cartografía cinemática de 1.800 millones de estrellas con precisión micro-arcosegundo.',
     astrophysicalFocus: 'Movimientos propios galácticos, dispersión estelar y brazos de marea.',
     keyEmissions: ['Flujo G Integrado', 'BP / RP Cromática', 'Paralaje Trigonométrico'],
@@ -203,8 +193,6 @@ export const SPECTRAL_SURVEYS: SpectralSurvey[] = [
     wavelengthBand: 'Infrarrojo Cercano / Medio',
     spectralRange: '0.6 µm – 28.0 µm',
     frequency: '10.7 THz – 500 THz',
-    accentColor: '#506385',
-    tagColor: 'text-[#F1F0E1] border-[#3A3A42] bg-[#17171C]',
     description: 'Penetración de nubes moleculares densas y revelación de galaxias del universo primitivo.',
     astrophysicalFocus: 'Polvo circunestelar cálido, protoestrellas embebidas y emisión PAH.',
     keyEmissions: ['PAH (3.3µm, 7.7µm)', 'H₂ Puro (2.12µm)', 'CO Vapores'],
@@ -220,8 +208,6 @@ export const SPECTRAL_SURVEYS: SpectralSurvey[] = [
     wavelengthBand: 'Infrarrojo Cercano (J, H, Ks)',
     spectralRange: '1.2 µm – 2.2 µm',
     frequency: '136 THz – 240 THz',
-    accentColor: '#F97316', // Orange Infrared
-    tagColor: 'text-orange-400 border-orange-500/30 bg-orange-500/10',
     description: 'Transparencia a través del polvo galáctico para cartografiar el plano de la Vía Láctea.',
     astrophysicalFocus: 'Enanas rojas, gigantes rojas y núcleos estelares ocultos tras el polvo.',
     keyEmissions: ['J (1.25 µm)', 'H (1.65 µm)', 'Ks (2.17 µm)'],
@@ -237,8 +223,6 @@ export const SPECTRAL_SURVEYS: SpectralSurvey[] = [
     wavelengthBand: 'Infrarrojo Térmico Profundo',
     spectralRange: '3.4 µm – 22.0 µm (W1–W4)',
     frequency: '13.6 THz – 88 THz',
-    accentColor: '#FB7185', // Rose Thermal
-    tagColor: 'text-rose-400 border-rose-500/30 bg-rose-500/10',
     description: 'Detección de polvo interestelar frío a escala pancósmica y proto-sistemas estelares.',
     astrophysicalFocus: 'Enanas marrones ultrafrías, discos protoplanetarios y filamentos galácticos.',
     keyEmissions: ['W1 (3.4 µm Estelar)', 'W2 (4.6 µm CO)', 'W3/W4 (12/22 µm Polvo caliente)'],
@@ -254,8 +238,6 @@ export const SPECTRAL_SURVEYS: SpectralSurvey[] = [
     wavelengthBand: 'Rayos X de Alta Energía',
     spectralRange: '0.1 keV – 10.0 keV (0.12 – 12 nm)',
     frequency: '2.4 × 10¹⁶ – 2.4 × 10¹⁸ Hz',
-    accentColor: '#C084FC', // Cosmic Violet
-    tagColor: 'text-purple-400 border-purple-500/30 bg-purple-500/10',
     description: 'Regiones de colapso gravitatorio extremo, radiación de sincrotrón y discos de acreción.',
     astrophysicalFocus: 'Agujeros negros supermasivos, púlsares relativistas y remanentes de supernova.',
     keyEmissions: ['Fe XXV / XXVI (6.7 keV)', 'O VII / VIII (0.6 keV)', 'Bremsstrahlung térmico'],

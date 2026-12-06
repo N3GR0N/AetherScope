@@ -9,6 +9,7 @@ import {
 } from "@/lib/astronomy/surveys";
 import { sexagesimalToDecimal, type CosmicTarget } from "@/lib/astronomy/targets";
 import { useSpace } from "@/context/SpaceContext";
+import { Button } from "@/components/ui/Button";
 import { Loader2, WifiOff } from "lucide-react";
 
 interface SpaceCanvasProps {
@@ -21,6 +22,7 @@ interface SpaceCanvasProps {
   blendOpacity?: number;
   activeTarget?: CosmicTarget;
   showGrid?: boolean;
+  interactive?: boolean;
   onCoordinatesChange?: (ra: number, dec: number) => void;
   onFovChange?: (fov: number) => void;
   onAladinReady?: (aladin: AladinInstance) => void;
@@ -43,6 +45,7 @@ export interface AladinInstance {
   animateToRaDec: (ra: number, dec: number, durationSec: number) => void;
   gotoRaDec: (ra: number, dec: number) => void;
   setFov: (fovDeg: number) => void;
+  setFoVRange?: (minFov: number, maxFov: number) => void;
   getRaDec: () => [number, number];
   getFov: () => [number, number] | number;
   showCooGrid: () => void;
@@ -173,6 +176,7 @@ export default function SpaceCanvas(props: SpaceCanvasProps = {}) {
   const blendOpacity = props.blendOpacity ?? spaceContext?.blendOpacity ?? 0;
   const activeTarget = props.activeTarget ?? spaceContext?.selectedTarget;
   const showGrid = props.showGrid ?? spaceContext?.showGrid ?? false;
+  const interactive = props.interactive ?? true;
   const onCoordinatesChange = props.onCoordinatesChange ?? spaceContext?.updateCoordinates;
   const onFovChange = props.onFovChange ?? spaceContext?.updateFov;
   const registerAladinInstance = spaceContext?.registerAladinInstance;
@@ -311,6 +315,13 @@ export default function SpaceCanvas(props: SpaceCanvasProps = {}) {
 
         if (cancelled) return;
         aladinInstanceRef.current = aladin;
+        if (!interactive && typeof aladin.setFoVRange === "function") {
+          try {
+            aladin.setFoVRange(startFov, startFov);
+          } catch (err) {
+            console.warn("[AetherScope] Error bloqueando rango FOV en Aladin:", err);
+          }
+        }
         if (registerRef.current) {
           registerRef.current(aladin);
         }
@@ -411,6 +422,9 @@ export default function SpaceCanvas(props: SpaceCanvasProps = {}) {
         container.innerHTML = "";
       }
     };
+    // Inicialización única de la instancia WebGL por retryCount/containerId;
+    // las actualizaciones dinámicas (surveys, blend, grid) tienen sus propios useEffect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [retryCount, containerId]);
 
   // Synchronize primary survey changes dynamically
@@ -514,6 +528,28 @@ export default function SpaceCanvas(props: SpaceCanvasProps = {}) {
     }
   }, [activeTarget, loadingState]);
 
+  // Keep locked viewport centered on captured coordinates when non-interactive
+  useEffect(() => {
+    const aladin = aladinInstanceRef.current;
+    if (!aladin || loadingState !== "ready" || interactive) return;
+
+    if (
+      typeof props.initialRa === "number" &&
+      typeof props.initialDec === "number" &&
+      typeof props.initialFov === "number"
+    ) {
+      try {
+        aladin.gotoRaDec(props.initialRa, props.initialDec);
+        aladin.setFov(props.initialFov);
+        if (typeof aladin.setFoVRange === "function") {
+          aladin.setFoVRange(props.initialFov, props.initialFov);
+        }
+      } catch (err) {
+        console.warn("[AetherScope] Error fijando sector en visor bloqueado:", err);
+      }
+    }
+  }, [interactive, props.initialRa, props.initialDec, props.initialFov, loadingState]);
+
   // Handle celestial coordinate grid toggle
   useEffect(() => {
     const aladin = aladinInstanceRef.current;
@@ -543,50 +579,59 @@ export default function SpaceCanvas(props: SpaceCanvasProps = {}) {
       {/* Aladin Lite WebGL Canvas Mount Container */}
       <div
         id={containerId}
-        className="w-full h-full cursor-grab active:cursor-grabbing"
+        tabIndex={interactive ? undefined : -1}
+        aria-readonly={interactive ? undefined : true}
+        className={`w-full h-full ${
+          interactive
+            ? "cursor-grab active:cursor-grabbing"
+            : "pointer-events-none touch-none select-none cursor-default"
+        }`}
       />
 
-      {/* Atmospheric Loading Indicator */}
+      {/* Indicador de carga del motor */}
       {loadingState === "loading" && (
-        <div className="absolute inset-0 z-30 flex flex-col items-center justify-center bg-[#101015]/90 font-[family-name:var(--font-proto)] select-none">
-          <div className="relative flex items-center justify-center mb-6">
-            <div className="w-16 h-16 border-2 border-[#506385] border-t-[#F1F0E1] animate-spin flex items-center justify-center bg-[#17171C]">
-              <Loader2 className="w-6 h-6 text-[#F1F0E1] animate-spin" />
-            </div>
-          </div>
+        <div className="absolute inset-0 z-30 flex select-none flex-col items-center justify-center gap-unit-4 bg-surface/90">
+          <Loader2
+            className="h-7 w-7 animate-spin text-on-surface-variant motion-reduce:animate-none"
+            aria-hidden="true"
+          />
 
-          <div className="text-center space-y-2">
-            <div className="flex items-center justify-center gap-2 text-[#F1F0E1] font-semibold tracking-[0.2em] uppercase text-xs">
-              <span>AETHERSCOPE ENGINE V3</span>
-            </div>
-            <p className="text-[10px] text-[#9A9A92] uppercase tracking-wider">{statusMessage}</p>
+          <div className="flex flex-col items-center gap-unit-1 text-center">
+            <span className="font-label text-label-md text-on-surface">AetherScope Engine</span>
+            <p className="font-mono text-mono-sm text-on-surface-variant">{statusMessage}</p>
           </div>
         </div>
       )}
 
-      {/* Fallback View if WebGL fails / Offline Mode */}
+      {/* Fallback si WebGL falla o el CDS no responde */}
       {loadingState === "fallback" && (
-        <div className="absolute inset-0 z-20 flex flex-col items-center justify-center bg-[#101015] p-8 text-center font-[family-name:var(--font-proto)] select-none">
-          <div className="max-w-md p-6 bg-[#1A1A1F] border border-[#2B2B31] space-y-4">
-            <div className="w-10 h-10 bg-[#17171C] border border-[#2B2B31] mx-auto flex items-center justify-center text-[#F1F0E1]">
-              <WifiOff className="w-5 h-5" />
+        <div className="absolute inset-0 z-20 flex select-none items-center justify-center bg-surface p-unit-4">
+          <div className="flex w-full max-w-sm flex-col items-center gap-unit-4 rounded-card border border-outline-variant bg-surface-container-low p-unit-6 text-center">
+            <div className="flex h-10 w-10 items-center justify-center rounded-control border border-outline-variant bg-surface-container-high text-on-surface-variant">
+              <WifiOff className="h-5 w-5" aria-hidden="true" />
             </div>
-            <div className="space-y-1">
-              <h3 className="text-[#F1F0E1] font-bold text-sm uppercase tracking-wide">MODO TELEMETRÍA ESPECTRAL</h3>
-              <p className="text-[11px] text-[#9A9A92] leading-relaxed uppercase">
-                El enlace con los servidores de Estrasburgo demoró en responder. Mostrando telemetría y
-                coordenadas calculadas en memoria local.
+
+            <div className="flex flex-col gap-unit-2">
+              <h3 className="font-headline text-headline-md text-on-surface">
+                Modo telemetría espectral
+              </h3>
+              <p className="text-body-sm text-on-surface-variant">
+                El enlace con los servidores de Estrasburgo demoró en responder. Se muestra la
+                telemetría y las coordenadas calculadas en memoria local.
               </p>
             </div>
-            <button
+
+            <Button
+              type="button"
+              variant="primary"
+              className="w-full"
               onClick={() => {
                 setLoadingState("loading");
                 setRetryCount((c) => c + 1);
               }}
-              className="px-4 py-2 bg-[#506385] text-[#F1F0E1] text-[11px] uppercase tracking-wider font-semibold transition-colors hover:opacity-90 cursor-pointer"
             >
-              REINTENTAR CONEXIÓN HIPS
-            </button>
+              Reintentar conexión HiPS
+            </Button>
           </div>
         </div>
       )}

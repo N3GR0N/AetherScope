@@ -3,17 +3,19 @@
 import { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import { useAuth } from "./AuthProvider";
+import { Modal } from "@/components/ui/Modal";
+import { Input } from "@/components/ui/Input";
+import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/utils/cn";
 import {
-  X,
   User,
   KeyRound,
   LogOut,
   CheckCircle2,
   AlertCircle,
-  Loader2,
   ShieldAlert,
   Clock,
-  Check,
+  Circle,
 } from "lucide-react";
 
 interface AuthModalProps {
@@ -144,13 +146,13 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
         const clearedState = { attempts: 0, lockedUntil: null };
         setLockout(clearedState);
         persistLockout(clearedState);
-        setSuccessMsg("Operador autenticado. Cargando sesión...");
+        setSuccessMsg("Operador autenticado. Cargando sesión…");
         setTimeout(() => {
           onClose();
         }, 800);
       } else {
         await signUp({ email: email.trim(), password });
-        setSuccessMsg("Cuenta de operador creada exitosamente.");
+        setSuccessMsg("Cuenta de operador creada.");
         setTimeout(() => {
           onClose();
         }, 1200);
@@ -168,7 +170,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           persistLockout(lockedState);
           setSecondsRemaining(remainingSec);
           setErrorMsg(
-            `BLOQUEO DE SEGURIDAD ACTIVADO: Superaste los 4 intentos permitidos. Espera 5 minutos para volver a intentar.`
+            "Bloqueo de seguridad activado: superaste los 4 intentos permitidos. Espera 5 minutos para volver a intentar."
           );
         } else {
           const nextState = { attempts: nextAttempts, lockedUntil: null };
@@ -207,262 +209,246 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
   }
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-xs select-none font-[family-name:var(--font-proto)] animate-in fade-in duration-150">
-      <div className="bg-[#17171C] border border-[#2B2B31] w-full max-w-md max-h-[92vh] overflow-hidden shadow-2xl flex flex-col">
-        {/* Modal Header */}
-        <div className="p-3.5 sm:p-4 bg-[#141418] border-b border-[#2B2B31] flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2.5">
-            <div className={`w-2 h-2 ${isLockedOut ? "bg-[#EF4444] animate-ping" : "bg-[#F1F0E1]"}`} />
-            <h2 className="text-[#F1F0E1] font-semibold text-xs tracking-[0.16em] uppercase">
-              {user ? "PERFIL DE OPERADOR ESPACIAL" : "CONTROL DE ACCESO Y SEGURIDAD"}
-            </h2>
+    <Modal
+      isOpen={isOpen}
+      onClose={onClose}
+      size="md"
+      eyebrow="AetherScope · control de acceso"
+      title={user ? "Sesión de operador" : "Acceso de operador"}
+      className="max-h-[92vh]"
+      bodyClassName="min-h-0"
+    >
+      {user ? (
+        /* Usuario autenticado */
+        <div className="flex flex-col gap-unit-5">
+          <div className="flex flex-col gap-unit-2 rounded-control border border-outline-variant bg-surface-container-low p-unit-4">
+            <div className="flex items-center gap-unit-2 text-body-sm text-on-surface-variant">
+              <CheckCircle2 className="h-4 w-4 text-success" aria-hidden="true" />
+              <span>Operador identificado</span>
+            </div>
+            <span className="break-all font-mono text-mono-md text-on-surface">{user.email}</span>
           </div>
-          <button
+
+          <div className="flex items-start gap-unit-2 rounded-control border border-outline-variant bg-surface-container-high p-unit-3 text-body-sm text-on-surface">
+            <User className="mt-0.5 h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
+            <span>
+              Protección RLS activa: las notas de cada coordenada solo son visibles para este UID de
+              operador.
+            </span>
+          </div>
+
+          <Link
+            href="/profile"
             onClick={onClose}
-            className="w-7 h-7 bg-transparent hover:bg-[#202027] text-[#9A9A92] hover:text-[#F1F0E1] flex items-center justify-center transition-colors cursor-pointer border border-[#2B2B31]"
-            title="Cerrar modal"
+            className="inline-flex h-9 max-sm:h-11 w-full items-center justify-center gap-unit-2 rounded-control border border-primary bg-primary px-unit-4 font-label text-label-md text-on-primary transition-opacity duration-150 ease-out hover:opacity-90"
           >
-            <X className="w-4 h-4" />
-          </button>
+            <User className="h-4 w-4" aria-hidden="true" />
+            Ir a mi perfil y bitácora
+          </Link>
+
+          <Button
+            type="button"
+            variant="danger"
+            onClick={handleSignOut}
+            disabled={loading}
+            isLoading={loading}
+            className="w-full"
+          >
+            {!loading && <LogOut className="h-4 w-4" aria-hidden="true" />}
+            Desconectar sesión
+          </Button>
         </div>
+      ) : (
+        /* Formulario de Login / Registro */
+        <>
+          {/* Selector de modo */}
+          <div
+            role="tablist"
+            aria-label="Modo de acceso"
+            className="grid grid-cols-2 gap-unit-1 rounded-control border border-outline-variant bg-surface-container-low p-unit-1"
+          >
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "signin"}
+              onClick={() => {
+                setMode("signin");
+                setErrorMsg(null);
+                setSuccessMsg(null);
+              }}
+              className={cn(
+                "rounded-[6px] py-unit-2 font-label text-label-md transition-colors duration-150 ease-out",
+                mode === "signin"
+                  ? "bg-primary text-on-primary"
+                  : "text-on-surface-variant hover:text-on-surface"
+              )}
+            >
+              Iniciar sesión
+            </button>
+            <button
+              type="button"
+              role="tab"
+              aria-selected={mode === "signup"}
+              onClick={() => {
+                setMode("signup");
+                setErrorMsg(null);
+                setSuccessMsg(null);
+              }}
+              className={cn(
+                "rounded-[6px] py-unit-2 font-label text-label-md transition-colors duration-150 ease-out",
+                mode === "signup"
+                  ? "bg-primary text-on-primary"
+                  : "text-on-surface-variant hover:text-on-surface"
+              )}
+            >
+              Registrarse
+            </button>
+          </div>
 
-        {/* Modal Body */}
-        <div className="p-4 sm:p-6 bg-[#17171C] flex flex-col gap-4 overflow-y-auto">
-          {user ? (
-            /* Usuario autenticado */
-            <div className="flex flex-col gap-5">
-              <div className="p-4 border border-[#2B2B31] bg-[#101015] flex flex-col gap-2">
-                <div className="flex items-center gap-2 text-[#9A9A92] text-[11px] uppercase tracking-wider">
-                  <User className="w-3.5 h-3.5 text-[#22C55E]" />
-                  <span>OPERADOR IDENTIFICADO</span>
-                </div>
-                <div className="text-[#F1F0E1] font-medium text-sm break-all font-mono">
-                  {user.email}
-                </div>
-                <div className="text-[10px] text-[#9A9A92] font-mono break-all">
-                  UID: {user.id}
-                </div>
-              </div>
-
-              <div className="p-3 border border-[#22503B]/60 bg-[#12221A] text-[#86EFAC] text-[11px] leading-relaxed flex items-start gap-2">
-                <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
-                <span>
-                  Protección RLS activa: Las notas en cada coordenada solo son visibles para este UID de operador.
+          {/* Bloqueo por fuerza bruta */}
+          {isLockedOut ? (
+            <div
+              role="alert"
+              className="flex items-start gap-unit-3 rounded-control border border-error/40 bg-error/10 p-unit-3"
+            >
+              <ShieldAlert className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+              <div className="flex flex-col gap-unit-1">
+                <span className="font-label text-label-md text-on-surface">Terminal bloqueada</span>
+                <span className="text-body-sm text-on-surface-variant">
+                  Se excedió el límite de 4 intentos incorrectos. El acceso está suspendido
+                  temporalmente.
+                </span>
+                <span className="flex items-center gap-unit-2 font-mono text-mono-sm text-on-surface tabular-nums">
+                  <Clock className="h-3.5 w-3.5 text-error" aria-hidden="true" />
+                  Reintento habilitado en {formatSeconds(secondsRemaining)}
                 </span>
               </div>
-
-              <Link
-                href="/profile"
-                onClick={onClose}
-                className="w-full py-2.5 px-4 bg-[#506385] hover:bg-[#5E749C] text-[#F1F0E1] text-xs uppercase tracking-[0.14em] font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer border border-[#506385]"
-              >
-                <User className="w-4 h-4 text-[#F1F0E1]" />
-                <span>IR A MI PERFIL Y BITÁCORA</span>
-              </Link>
-
-              <button
-                type="button"
-                onClick={handleSignOut}
-                disabled={loading}
-                className="w-full py-2.5 px-4 bg-transparent hover:bg-[#2A1F1F] text-[#F87171] border border-[#7F1D1D] hover:border-[#DC2626] text-xs uppercase tracking-[0.14em] font-medium transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-              >
-                {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <LogOut className="w-4 h-4" />}
-                <span>DESCONECTAR SESIÓN</span>
-              </button>
             </div>
           ) : (
-            /* Formulario de Login / Registro */
-            <>
-              {/* Tab Selector */}
-              <div className="grid grid-cols-2 border border-[#2B2B31] bg-[#101015] p-0.5">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("signin");
-                    setErrorMsg(null);
-                    setSuccessMsg(null);
-                  }}
-                  className={`py-2 text-[11px] uppercase tracking-[0.12em] font-medium transition-colors cursor-pointer ${
-                    mode === "signin"
-                      ? "bg-[#506385] text-[#F1F0E1]"
-                      : "text-[#9A9A92] hover:text-[#F1F0E1]"
-                  }`}
-                >
-                  INICIAR SESIÓN
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMode("signup");
-                    setErrorMsg(null);
-                    setSuccessMsg(null);
-                  }}
-                  className={`py-2 text-[11px] uppercase tracking-[0.12em] font-medium transition-colors cursor-pointer ${
-                    mode === "signup"
-                      ? "bg-[#506385] text-[#F1F0E1]"
-                      : "text-[#9A9A92] hover:text-[#F1F0E1]"
-                  }`}
-                >
-                  REGISTRARSE
-                </button>
+            mode === "signin" &&
+            lockout.attempts > 0 && (
+              <div className="flex items-center justify-between gap-unit-3 rounded-control border border-outline-variant bg-surface-container-high px-unit-3 py-unit-2 text-body-sm">
+                <span className="text-on-surface-variant">Intentos restantes</span>
+                <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+                  {remainingAttempts} / {MAX_FAILED_ATTEMPTS}
+                </span>
               </div>
-
-              {/* Banner de Bloqueo por Fuerza Bruta */}
-              {isLockedOut ? (
-                <div className="p-3 bg-[#3B1515] border border-[#DC2626] text-[#FCA5A5] text-[11px] flex items-start gap-2.5">
-                  <ShieldAlert className="w-5 h-5 shrink-0 text-[#EF4444]" />
-                  <div className="space-y-1">
-                    <div className="font-semibold uppercase tracking-wider text-[#F87171]">
-                      TERMINAL BLOQUEADA POR SEGURIDAD
-                    </div>
-                    <div>
-                      Se excedió el límite de 4 intentos incorrectos. El acceso está suspendido temporalmente.
-                    </div>
-                    <div className="font-mono text-xs flex items-center gap-1.5 pt-1 text-[#F1F0E1]">
-                      <Clock className="w-3.5 h-3.5 text-[#EF4444]" />
-                      <span>Reintento habilitado en: {formatSeconds(secondsRemaining)}</span>
-                    </div>
-                  </div>
-                </div>
-              ) : (
-                /* Intentos restantes advertencia */
-                mode === "signin" &&
-                lockout.attempts > 0 && (
-                  <div className="px-3 py-1.5 bg-[#2B2215] border border-[#B45309] text-[#FDE68A] text-[10px] uppercase flex items-center justify-between">
-                    <span>Advertencia de seguridad</span>
-                    <span className="font-mono font-bold">
-                      {remainingAttempts} / {MAX_FAILED_ATTEMPTS} intentos restantes
-                    </span>
-                  </div>
-                )
-              )}
-
-              {/* Mensajes de error o éxito */}
-              {errorMsg && !isLockedOut && (
-                <div className="p-3 bg-[#2D1515] border border-[#7F1D1D] text-[#FCA5A5] text-[11px] flex items-start gap-2">
-                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-                  <span>{errorMsg}</span>
-                </div>
-              )}
-              {successMsg && (
-                <div className="p-3 bg-[#132B1E] border border-[#166534] text-[#86EFAC] text-[11px] flex items-center gap-2">
-                  <CheckCircle2 className="w-4 h-4 shrink-0" />
-                  <span>{successMsg}</span>
-                </div>
-              )}
-
-              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] text-[#9A9A92] uppercase tracking-wider flex items-center gap-1.5">
-                    <User className="w-3 h-3 text-[#F1F0E1]" />
-                    <span>CORREO ELECTRÓNICO</span>
-                  </label>
-                  <input
-                    type="email"
-                    required
-                    maxLength={254}
-                    disabled={isLockedOut || loading}
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="operador@aetherscope.org"
-                    className="w-full bg-[#101015] border border-[#2B2B31] focus:border-[#506385] px-3 py-2 text-xs text-[#F1F0E1] outline-hidden placeholder:text-[#55555F] disabled:opacity-40"
-                  />
-                </div>
-
-                <div className="flex flex-col gap-1.5">
-                  <label className="text-[11px] text-[#9A9A92] uppercase tracking-wider flex items-center gap-1.5">
-                    <KeyRound className="w-3 h-3 text-[#F1F0E1]" />
-                    <span>CONTRASEÑA</span>
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    maxLength={128}
-                    disabled={isLockedOut || loading}
-                    value={password}
-                    onChange={(e) => setPassword(e.target.value)}
-                    placeholder="••••••••"
-                    className="w-full bg-[#101015] border border-[#2B2B31] focus:border-[#506385] px-3 py-2 text-xs text-[#F1F0E1] outline-hidden placeholder:text-[#55555F] disabled:opacity-40"
-                  />
-                </div>
-
-                {mode === "signin" && (
-                  <div className="flex justify-end -mt-1.5">
-                    <Link
-                      href="/reset-password"
-                      onClick={onClose}
-                      className="text-[10px] uppercase text-[#9A9A92] hover:text-[#F1F0E1] tracking-wider transition-colors cursor-pointer"
-                    >
-                      ¿Olvidaste tu contraseña?
-                    </Link>
-                  </div>
-                )}
-
-                {/* Checklist visual de requisitos de contraseña */}
-                <div className="p-2.5 bg-[#101015] border border-[#2B2B31] flex flex-col gap-1.5">
-                  <span className="text-[9.5px] uppercase tracking-wider text-[#9A9A92]">
-                    REGLAS DE SEGURIDAD DE CONTRASEÑA:
-                  </span>
-                  <div className="grid grid-cols-2 gap-2 text-[10px]">
-                    <div
-                      className={`flex items-center gap-1.5 transition-colors ${
-                        hasMinLength ? "text-[#86EFAC]" : "text-[#9A9A92]"
-                      }`}
-                    >
-                      <div
-                        className={`w-3 h-3 rounded-full flex items-center justify-center border text-[8px] ${
-                          hasMinLength
-                            ? "bg-[#166534] border-[#22C55E]"
-                            : "border-[#4A4A52] bg-transparent"
-                        }`}
-                      >
-                        {hasMinLength && <Check className="w-2 h-2" strokeWidth={3} />}
-                      </div>
-                      <span>Mín. 6 caracteres</span>
-                    </div>
-
-                    <div
-                      className={`flex items-center gap-1.5 transition-colors ${
-                        hasUppercase ? "text-[#86EFAC]" : "text-[#9A9A92]"
-                      }`}
-                    >
-                      <div
-                        className={`w-3 h-3 rounded-full flex items-center justify-center border text-[8px] ${
-                          hasUppercase
-                            ? "bg-[#166534] border-[#22C55E]"
-                            : "border-[#4A4A52] bg-transparent"
-                        }`}
-                      >
-                        {hasUppercase && <Check className="w-2 h-2" strokeWidth={3} />}
-                      </div>
-                      <span>Al menos 1 mayúscula (A-Z)</span>
-                    </div>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={isLockedOut || loading || (mode === "signup" && !isPasswordValid)}
-                  className="w-full mt-1 py-2.5 px-4 bg-[#F1F0E1] hover:bg-[#D5D4C5] text-[#101015] font-semibold text-xs uppercase tracking-[0.14em] transition-colors flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
-                >
-                  {loading && <Loader2 className="w-4 h-4 animate-spin" />}
-                  <span>
-                    {isLockedOut
-                      ? `BLOQUEADO (${formatSeconds(secondsRemaining)})`
-                      : mode === "signin"
-                      ? "INGRESAR A MISIÓN"
-                      : "CREAR CUENTA SEGURA"}
-                  </span>
-                </button>
-              </form>
-
-              <div className="text-[9.5px] text-[#9A9A92] text-center pt-2 border-t border-[#2B2B31]/60">
-                Máx. 4 intentos de login fallidos antes de bloqueo preventivo por 5 min.
-              </div>
-            </>
+            )
           )}
-        </div>
-      </div>
-    </div>
+
+          {/* Mensajes de error o éxito */}
+          {errorMsg && !isLockedOut && (
+            <div
+              role="alert"
+              className="flex items-start gap-unit-2 rounded-control border border-error/40 bg-error/10 p-unit-3 text-body-sm text-on-surface"
+            >
+              <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+              <span>{errorMsg}</span>
+            </div>
+          )}
+          {successMsg && (
+            <div
+              role="status"
+              className="flex items-center gap-unit-2 rounded-control border border-success/40 bg-success/10 p-unit-3 text-body-sm text-on-surface"
+            >
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+              <span>{successMsg}</span>
+            </div>
+          )}
+
+          <form onSubmit={handleSubmit} className="flex flex-col gap-unit-4">
+            <Input
+              type="email"
+              label="Correo electrónico"
+              icon={<User className="h-4 w-4" />}
+              required
+              maxLength={254}
+              autoComplete="email"
+              disabled={isLockedOut || loading}
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              placeholder="nombre@dominio.org"
+            />
+
+            <Input
+              type="password"
+              label="Contraseña"
+              icon={<KeyRound className="h-4 w-4" />}
+              required
+              maxLength={128}
+              autoComplete={mode === "signin" ? "current-password" : "new-password"}
+              disabled={isLockedOut || loading}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              placeholder="••••••••"
+            />
+
+            {mode === "signin" && (
+              <div className="flex justify-end">
+                <Link
+                  href="/reset-password"
+                  onClick={onClose}
+                  className="text-body-sm text-on-surface-variant underline decoration-outline-variant underline-offset-2 transition-colors duration-150 ease-out hover:text-on-surface"
+                >
+                  ¿Olvidaste tu contraseña?
+                </Link>
+              </div>
+            )}
+
+            {/* Requisitos de contraseña */}
+            <ul
+              aria-label="Requisitos de contraseña"
+              className="flex flex-col gap-unit-2 rounded-control border border-outline-variant bg-surface-container-low p-unit-3"
+            >
+              <li
+                className={cn(
+                  "flex items-center gap-unit-2 text-body-sm",
+                  hasMinLength ? "text-success" : "text-on-surface-variant"
+                )}
+              >
+                {hasMinLength ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Circle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                Mínimo 6 caracteres
+              </li>
+              <li
+                className={cn(
+                  "flex items-center gap-unit-2 text-body-sm",
+                  hasUppercase ? "text-success" : "text-on-surface-variant"
+                )}
+              >
+                {hasUppercase ? (
+                  <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ) : (
+                  <Circle className="h-4 w-4 shrink-0" aria-hidden="true" />
+                )}
+                Al menos una letra mayúscula (A-Z)
+              </li>
+            </ul>
+
+            <Button
+              type="submit"
+              variant="primary"
+              size="md"
+              disabled={isLockedOut || loading || (mode === "signup" && !isPasswordValid)}
+              isLoading={loading}
+              className="w-full"
+            >
+              {isLockedOut
+                ? `Bloqueado (${formatSeconds(secondsRemaining)})`
+                : mode === "signin"
+                ? "Iniciar sesión"
+                : "Crear cuenta"}
+            </Button>
+          </form>
+
+          <p className="border-t border-outline-variant pt-unit-3 text-center text-body-sm text-on-surface-variant">
+            Máximo 4 intentos fallidos antes de un bloqueo preventivo de 5 minutos.
+          </p>
+        </>
+      )}
+    </Modal>
   );
 }

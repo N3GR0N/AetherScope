@@ -1,10 +1,7 @@
 /**
  * AetherScope - Procedural Celestial Avatar Generator
  * Genera avatares astronómicos vectoriales únicos (constelaciones, anillos orbitales y retículas)
- * manteniendo estrictamente la paleta de diseño:
- * - Celeste espacial: #506385
- * - Cremita: #F1F0E1
- * - Grises técnicos: #9A9A92, #2B2B31, #17171C, #101015
+ * usando exclusivamente los tokens de color del sistema de diseño (sin hex directos).
  */
 
 import React from "react";
@@ -33,7 +30,7 @@ export function generateRandomSeed(): string {
   const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   let result = "OP-";
   for (let i = 0; i < 6; i++) {
-    result += chars.charAt(Math.floor(Math.random() * chars.length));
+    result += chars[Math.floor(Math.random() * chars.length)];
   }
   return result;
 }
@@ -98,27 +95,31 @@ export function CelestialAvatar({ seed, size = 96, className = "" }: CelestialAv
       xmlns="http://www.w3.org/2000/svg"
       className={`shrink-0 select-none ${className}`}
     >
-      <defs>
-        {/* Gradiente celestial */}
-        <radialGradient id={`glow-${hash}`} cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#506385" stopOpacity="0.45" />
-          <stop offset="60%" stopColor="#17171C" stopOpacity="0.8" />
-          <stop offset="100%" stopColor="#101015" stopOpacity="1" />
-        </radialGradient>
-      </defs>
-
       {/* Fondo circular */}
-      <circle cx="60" cy="60" r="58" fill={`url(#glow-${hash})`} stroke="#2B2B31" strokeWidth="1.5" />
+      <circle
+        cx="60"
+        cy="60"
+        r="58"
+        className="fill-surface-container stroke-outline-variant"
+        strokeWidth="1"
+      />
 
       {/* Retícula circular exterior y cruz de puntería */}
-      <circle cx="60" cy="60" r="50" stroke="#3A3A42" strokeWidth="0.75" strokeDasharray="3 3" />
-      <circle cx="60" cy="60" r="48" stroke="#506385" strokeWidth="0.5" opacity="0.4" />
+      <circle
+        cx="60"
+        cy="60"
+        r="50"
+        className="stroke-outline"
+        strokeWidth="1"
+        strokeDasharray="3 3"
+      />
+      <circle cx="60" cy="60" r="48" className="stroke-on-surface-variant" strokeWidth="0.75" opacity="0.5" />
 
       {/* Ticks en cuadrantes */}
-      <line x1="60" y1="4" x2="60" y2="10" stroke="#F1F0E1" strokeWidth="1.5" />
-      <line x1="60" y1="110" x2="60" y2="116" stroke="#F1F0E1" strokeWidth="1.5" />
-      <line x1="4" y1="60" x2="10" y2="60" stroke="#F1F0E1" strokeWidth="1.5" />
-      <line x1="110" y1="60" x2="116" y2="60" stroke="#F1F0E1" strokeWidth="1.5" />
+      <line x1="60" y1="4" x2="60" y2="10" className="stroke-on-surface-variant" strokeWidth="1.5" />
+      <line x1="60" y1="110" x2="60" y2="116" className="stroke-on-surface-variant" strokeWidth="1.5" />
+      <line x1="4" y1="60" x2="10" y2="60" className="stroke-on-surface-variant" strokeWidth="1.5" />
+      <line x1="110" y1="60" x2="116" y2="60" className="stroke-on-surface-variant" strokeWidth="1.5" />
 
       {/* Órbita elíptica inclinada */}
       <ellipse
@@ -127,8 +128,8 @@ export function CelestialAvatar({ seed, size = 96, className = "" }: CelestialAv
         rx={orbitRx}
         ry={orbitRy}
         transform={`rotate(${orbitRotation} 60 60)`}
-        stroke="#506385"
-        strokeWidth="1.2"
+        className="stroke-on-surface-variant"
+        strokeWidth="1"
         strokeDasharray="2 3"
         opacity="0.8"
       />
@@ -141,9 +142,9 @@ export function CelestialAvatar({ seed, size = 96, className = "" }: CelestialAv
           y1={line.y1}
           x2={line.x2}
           y2={line.y2}
-          stroke="#506385"
+          className="stroke-on-surface-variant"
           strokeWidth="1"
-          opacity="0.65"
+          opacity="0.7"
         />
       ))}
 
@@ -151,29 +152,26 @@ export function CelestialAvatar({ seed, size = 96, className = "" }: CelestialAv
       {nodes.map((node, idx) => (
         <g key={`cn-${idx}`}>
           {node.isMajor && (
-            <circle cx={node.x} cy={node.y} r={node.r * 2} fill="#506385" opacity="0.3" />
+            <circle cx={node.x} cy={node.y} r={node.r * 2} className="fill-on-surface-variant" opacity="0.35" />
           )}
-          <circle cx={node.x} cy={node.y} r={node.r} fill="#F1F0E1" />
+          <circle cx={node.x} cy={node.y} r={node.r} className="fill-primary" />
         </g>
       ))}
 
       {/* Halo del núcleo central */}
-      <circle cx="60" cy="60" r={coreRadius * 3} fill="#506385" opacity="0.25" />
-      <circle cx="60" cy="60" r={coreRadius * 1.8} stroke="#506385" strokeWidth="0.8" opacity="0.8" />
+      <circle cx="60" cy="60" r={coreRadius * 3} className="fill-on-surface-variant" opacity="0.25" />
+      <circle cx="60" cy="60" r={coreRadius * 1.8} className="stroke-on-surface-variant" strokeWidth="1" opacity="0.8" />
 
       {/* Estrella central púlsar */}
-      <circle cx="60" cy="60" r={coreRadius} fill="#F1F0E1" />
-      <circle cx="60" cy="60" r="1.5" fill="#101015" />
+      <circle cx="60" cy="60" r={coreRadius} className="fill-primary" />
+      <circle cx="60" cy="60" r="1.5" className="fill-surface" />
 
       {/* Código de firma de operador en la base */}
       <text
         x="60"
         y="102"
         textAnchor="middle"
-        fill="#9A9A92"
-        fontSize="6.5"
-        fontFamily="var(--font-proto), monospace"
-        letterSpacing="0.16em"
+        className="fill-on-surface-variant font-mono text-[6.5px]"
       >
         {seed.toUpperCase().slice(0, 8)}
       </text>

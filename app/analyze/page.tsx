@@ -25,13 +25,18 @@ import Link from "next/link";
 import { formatCoordinates, formatFov, getConstellation, sanitizeCoordinateParams } from "@/lib/astronomy/coordinates";
 import { getNotesRepository, type MissionNote } from "@/lib/notes";
 import { useAuth } from "@/components/auth/AuthProvider";
+import { getDisplayName } from "@/lib/auth/displayName";
 import AuthModal from "@/components/auth/AuthModal";
 import CdsDownCard from "@/components/hud/CdsDownCard";
+import CdsCheckingCard from "@/components/hud/CdsCheckingCard";
 import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
 import { useIsMounted } from "@/lib/hooks/useIsMounted";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Badge } from "@/components/ui/Badge";
+import { cn } from "@/lib/utils/cn";
 import {
   ArrowLeft,
-  ArrowUpRight,
   Bookmark,
   Loader2,
   ChevronDown,
@@ -41,7 +46,18 @@ import {
   Trash2,
   AlertTriangle,
   User,
+  PanelRightClose,
+  PanelRightOpen,
 } from "lucide-react";
+
+/** Etiquetas cortas de presentación para el selector de capas. */
+const FILTER_SHORT_LABELS: Record<string, string> = {
+  dss2: "Óptico DSS2",
+  jwst: "JWST NIRCam",
+  allwise: "AllWISE",
+  chandra: "Chandra",
+  gaia: "Gaia DR3",
+};
 
 function LaboratoryContent() {
   const router = useRouter();
@@ -108,14 +124,10 @@ function LaboratoryContent() {
     });
   };
 
-  // Spectral layer states
-  const [activePrimaryFilter, setActivePrimaryFilter] = useState<SpectralFilterOption>(
-    LABORATORY_SPECTRAL_FILTERS[0] // DSS2 Optical visible base
+  // Single-select spectral filter state
+  const [activeFilter, setActiveFilter] = useState<SpectralFilterOption>(
+    LABORATORY_SPECTRAL_FILTERS[0] // DSS2 Optical visible
   );
-  const [activeOverlayFilter, setActiveOverlayFilter] = useState<SpectralFilterOption | null>(
-    LABORATORY_SPECTRAL_FILTERS[1] // JWST Deep Infrared overlay default
-  );
-  const [blendOpacity, setBlendOpacity] = useState<number>(0.65);
 
   // Filter processing feedback states
   const [, startTransition] = useTransition();
@@ -246,18 +258,12 @@ function LaboratoryContent() {
   // Si state es 'none', NO ejecutar la inferencia atribuida a un objeto (pasa null)
   const targetForAnalysis = activeState === "none" ? null : identifiedTarget;
 
-  // Run dynamic chemical/physical analysis based on active filters & identified target
-  const activeFilterIds = useMemo(() => {
-    const ids = [activePrimaryFilter.id];
-    if (activeOverlayFilter && blendOpacity > 0.05) {
-      ids.push(activeOverlayFilter.id);
-    }
-    return ids;
-  }, [activePrimaryFilter, activeOverlayFilter, blendOpacity]);
+  // Run dynamic chemical/physical analysis based on active filter & identified target
+  const activeFilterIds = useMemo(() => [activeFilter.id], [activeFilter]);
 
   const analysis = useMemo(
-    () => runAstrophysicalAnalysis(activeFilterIds, targetForAnalysis, blendOpacity),
-    [activeFilterIds, targetForAnalysis, blendOpacity]
+    () => runAstrophysicalAnalysis(activeFilterIds, targetForAnalysis, 1),
+    [activeFilterIds, targetForAnalysis]
   );
 
   const coords = formatCoordinates(raParam, decParam);
@@ -270,23 +276,13 @@ function LaboratoryContent() {
   };
 
   const handleApplyFilter = (filter: SpectralFilterOption) => {
-    if (processingFilterId) return;
-
-    const isPrimary = activePrimaryFilter.id === filter.id;
-    const isOverlay = activeOverlayFilter?.id === filter.id;
+    if (processingFilterId || activeFilter.id === filter.id) return;
 
     setProcessingFilterId(filter.id);
     setIsProcessingFilter(true);
 
     startTransition(() => {
-      if (isPrimary) {
-        // Already base layer
-      } else if (isOverlay) {
-        setActivePrimaryFilter(filter);
-        setActiveOverlayFilter(activePrimaryFilter);
-      } else {
-        setActiveOverlayFilter(filter);
-      }
+      setActiveFilter(filter);
 
       setTimeout(() => {
         setIsProcessingFilter(false);
@@ -297,15 +293,23 @@ function LaboratoryContent() {
     });
   };
 
+  // Partial-coverage surveys (JWST, Chandra) keep full-sky DSS2 underneath internally
+  const isPartialCoverageFilter = activeFilter.id === "jwst" || activeFilter.id === "chandra";
+
   const primarySurveyProp = useMemo(
-    () => spectralFilterToSurvey(activePrimaryFilter),
-    [activePrimaryFilter]
+    () =>
+      spectralFilterToSurvey(
+        isPartialCoverageFilter ? LABORATORY_SPECTRAL_FILTERS[0] : activeFilter
+      ),
+    [activeFilter, isPartialCoverageFilter]
   );
 
   const secondarySurveyProp = useMemo(
-    () => (activeOverlayFilter ? spectralFilterToSurvey(activeOverlayFilter) : undefined),
-    [activeOverlayFilter]
+    () => (isPartialCoverageFilter ? spectralFilterToSurvey(activeFilter) : undefined),
+    [activeFilter, isPartialCoverageFilter]
   );
+
+  const overlayBlendOpacity = isPartialCoverageFilter ? 1 : 0;
 
   // ─── PARTE B: BITÁCORA DE MISIÓN DESACOPLADA ───
   const { user } = useAuth();
@@ -403,7 +407,7 @@ function LaboratoryContent() {
     setDeleteModalState({
       isOpen: true,
       type: "note",
-      title: "ELIMINAR OBSERVACIÓN INDIVIDUAL",
+      title: "Eliminar observación",
       description: "¿Deseas eliminar permanentemente esta observación de tu bitácora?",
       targetName: `"${snippet}"`,
       noteId: note.id,
@@ -417,7 +421,7 @@ function LaboratoryContent() {
     setDeleteModalState({
       isOpen: true,
       type: "all",
-      title: "PURGAR OBSERVACIONES DEL SECTOR",
+      title: "Eliminar observaciones del sector",
       description: `¿Confirmas la eliminación definitiva de las ${missionNotes.length} observaciones registradas en ${name}?`,
       targetName: name,
       isProcessing: false,
@@ -533,810 +537,612 @@ function LaboratoryContent() {
     };
   }, [identifiedTarget]);
 
+  // ─── Etiquetas de estado derivadas (solo presentación) ───
+  const stateLabel =
+    activeState === "unavailable"
+      ? "Sin datos SIMBAD"
+      : activeState === "edge"
+      ? `Borde de ${identifiedTarget?.name ?? "objeto"}`
+      : activeState === "inside"
+      ? "Objeto registrado"
+      : "Campo sin objeto";
+
+  const stateStatus: "success" | "error" | "neutral" =
+    activeState === "inside" ? "success" : activeState === "unavailable" ? "error" : "neutral";
+
+  const headingName =
+    activeState === "unavailable"
+      ? "SIMBAD no disponible"
+      : activeState === "none"
+      ? "Campo sin objeto catalogado"
+      : identifiedTarget?.name || "Sector cósmico";
+
+  const headingDescription =
+    identifiedTarget?.description ||
+    (activeState === "none"
+      ? "Sector de cielo profundo sin singularidad catalogada dentro de su extensión angular. El campo corresponde a radiación difusa y estrellas no resueltas."
+      : null);
+
+  const catalogSourceLabel =
+    identifiedTarget?.source === "local_dossier"
+      ? "Dossier local"
+      : identifiedTarget?.source === "simbad_api"
+      ? "SIMBAD · CDS"
+      : "Campo abierto";
+
+  const radiationActiveCount =
+    analysis.radiationFieldIntensity === "Extrema"
+      ? 5
+      : analysis.radiationFieldIntensity === "Alta"
+      ? 4
+      : analysis.radiationFieldIntensity === "Moderada"
+      ? 3
+      : 1;
+
+  const visibleElements = showFullChemistry
+    ? analysis.detectedElements
+    : analysis.detectedElements.slice(0, 4);
+
+  const identityChip =
+    isMounted && user ? (
+      <Link
+        href="/profile"
+        title={`Operador: ${user.email} (Ir a tu perfil)`}
+        className="inline-flex h-9 max-sm:h-11 min-w-0 items-center gap-unit-2 rounded-control border border-outline-variant bg-surface-container/85 px-unit-3 text-on-surface backdrop-blur-md transition-colors duration-150 ease-out hover:bg-surface-container-high"
+      >
+        <User className="h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
+        <span className="max-w-[80px] truncate font-label text-label-md sm:max-w-[120px]">
+          {getDisplayName(user)}
+        </span>
+      </Link>
+    ) : (
+      <Button
+        type="button"
+        variant="secondary"
+        size="sm"
+        onClick={() => setAuthModalOpen(true)}
+        title="Iniciar sesión o registrarse"
+      >
+        <span className="h-1.5 w-1.5 rounded-full bg-on-surface-variant" aria-hidden="true" />
+        Acceso
+      </Button>
+    );
+
   return (
-    <div className="relative w-screen h-screen overflow-hidden bg-[#101015] text-[#F1F0E1] select-none flex flex-col font-[family-name:var(--font-proto)]">
-      {/* ─── 1. TOP UNIFIED TECHNICAL HEADER ─── */}
-      <header className="h-14 shrink-0 px-2.5 sm:px-4 md:px-6 flex items-center justify-between bg-[#17171C] border-b border-[#2B2B31] z-40 select-none">
-        {/* Left Section: Favicon + Volver + Telemetry strip */}
-        <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-          {/* Favicon icon */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/favicon.ico"
-            alt="AetherScope"
-            className="w-4.5 h-4.5 sm:w-5 sm:h-5 shrink-0 object-contain"
-          />
+    <main className="relative h-screen w-screen select-none overflow-hidden bg-surface text-on-surface">
+      {/* ─── Visor: mapa fijo sobre las coordenadas capturadas ─── */}
+      <div className="absolute inset-0">
+        {cdsState === "down" ? (
+          <div className="flex h-full items-center justify-center bg-surface p-unit-4">
+            <CdsDownCard lastCheckedTime={lastCheckedTime} />
+          </div>
+        ) : cdsState === "checking" ? (
+          <div className="flex h-full items-center justify-center bg-surface p-unit-4">
+            <CdsCheckingCard />
+          </div>
+        ) : (
+          <>
+            <SpaceCanvas
+              containerId="aladin-analyze-div"
+              initialRa={raParam}
+              initialDec={decParam}
+              initialFov={fovParam}
+              primarySurvey={primarySurveyProp}
+              secondarySurvey={secondarySurveyProp}
+              blendOpacity={overlayBlendOpacity}
+              interactive={false}
+            />
+            <PrecisionCrosshair visible={true} fov={fovParam} variant="compact" label="Centro de captura" />
+          </>
+        )}
+      </div>
 
-          <button
+      {/* ─── Cabecera flotante ─── */}
+      <header className="pointer-events-none absolute inset-x-0 top-0 z-40 flex items-start justify-between gap-unit-3 p-unit-3 sm:p-unit-5">
+        <div className="pointer-events-auto flex min-w-0 items-center gap-unit-2">
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
             onClick={handleReturnToExplorer}
-            className="border border-[#3A3A42] bg-transparent text-[#F1F0E1] text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] px-2 sm:px-3 py-1.5 hover:bg-[#1A1A1F] transition-colors flex items-center gap-1.5 cursor-pointer shrink-0"
             title="Volver al lienzo de exploración libre preservando las coordenadas"
+            className="bg-surface-container/85 backdrop-blur-md"
           >
-            <ArrowLeft className="w-3.5 h-3.5 text-[#F1F0E1]" />
-            <span className="hidden xs:inline">VOLVER</span>
-          </button>
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Observatorio
+          </Button>
 
-          <div className="w-px h-6 bg-[#2B2B31] mx-1 hidden md:block" />
-
-          {/* Telemetry Strip */}
-          <div className="hidden md:flex items-center gap-4 lg:gap-6 text-[10px] tracking-wider uppercase">
-            <div>
-              <span className="text-[#9A9A92] block text-[8.5px] leading-tight">OBJETO</span>
-              <span className="text-[#F1F0E1] font-semibold text-[11px] block truncate max-w-[130px]">
-                {isIdentifying
-                  ? "..."
-                  : identifiedTarget?.name || (activeState === "unavailable" ? "SECTOR NO RESUELTO" : activeState === "none" ? "CAMPO NO CATALOGADO" : "SECTOR")}
-              </span>
-            </div>
-            <div>
-              <span className="text-[#9A9A92] block text-[8.5px] leading-tight">RA</span>
-              <span className="text-[#F1F0E1] font-medium text-[11px] block tabular-nums">
-                {coords.raHms}
-              </span>
-            </div>
-            <div>
-              <span className="text-[#9A9A92] block text-[8.5px] leading-tight">DEC</span>
-              <span className="text-[#F1F0E1] font-medium text-[11px] block tabular-nums">
-                {coords.decDms}
-              </span>
-            </div>
-            <div>
-              <span className="text-[#9A9A92] block text-[8.5px] leading-tight">FOV</span>
-              <span className="text-[#F1F0E1] font-medium text-[11px] block tabular-nums">
-                {fovInfo.rawText}
-              </span>
-            </div>
-            <div>
-              <span className="text-[#9A9A92] block text-[8.5px] leading-tight">DISTANCIA</span>
-              <span className="text-[#F1F0E1] font-semibold text-[11px] block tabular-nums truncate max-w-[130px] lg:max-w-[160px]" title={distanceInfo.fullText}>
-                {distanceInfo.fullText}
-              </span>
-            </div>
+          <div className="hidden items-center gap-unit-3 rounded-control border border-outline-variant bg-surface-container/85 px-unit-4 py-unit-2 backdrop-blur-md md:flex">
+            <span className="font-mono text-mono-sm text-on-surface-variant">/analyze</span>
+            <span className="font-label text-label-md text-on-surface">Laboratorio espectroscópico</span>
           </div>
         </div>
 
-        {/* Right Section: Registration / Edge Chip + Toggle Panel Button */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5">
-          {!isIdentifying && (
-            <div
-              className={`hidden sm:flex px-2.5 sm:px-3 py-1.5 text-[9.5px] sm:text-[10px] font-bold uppercase tracking-[0.14em] items-center gap-1.5 border shrink-0 ${
-                activeState === "inside"
-                  ? "bg-[#506385] text-[#F1F0E1] border-[#506385]"
-                  : activeState === "edge"
-                  ? "bg-[#506385] text-[#F1F0E1] border-[#506385]"
-                  : "bg-[#1A1A1F] text-[#9A9A92] border-[#3A3A42]"
-              }`}
+        <div className="pointer-events-auto flex items-center gap-unit-2">
+          {identityChip}
+          {!isSidebarOpen && (
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={toggleSidebar}
+              aria-expanded={isSidebarOpen}
+              aria-controls="laboratory-analysis-panel"
+              title="Mostrar panel de análisis"
+              className="bg-surface-container/85 backdrop-blur-md"
             >
-              <div className="w-1.5 h-1.5 bg-[#F1F0E1]" />
-              <span className="truncate max-w-[120px] lg:max-w-none">
-                {activeState === "inside"
-                  ? "REGISTRADO"
-                  : activeState === "edge"
-                  ? `BORDE DE ${identifiedTarget?.name.toUpperCase() || "OBJETO"}`
-                  : "CAMPO SIN OBJETO"}
-              </span>
-            </div>
+              <PanelRightOpen className="h-4 w-4" aria-hidden="true" />
+              <span className="hidden sm:inline">Mostrar panel</span>
+            </Button>
           )}
-
-          {/* Toggle Panel Button (Header) - Control único */}
-          <button
-            onClick={toggleSidebar}
-            aria-expanded={isSidebarOpen}
-            aria-controls="laboratory-analysis-panel"
-            className="border border-[#3A3A42] bg-transparent text-[#F1F0E1] text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] px-2.5 sm:px-3 py-1.5 hover:bg-[#1A1A1F] transition-colors flex items-center gap-1.5 sm:gap-2 cursor-pointer shrink-0"
-            title={isSidebarOpen ? "Ocultar panel" : "Mostrar panel"}
-          >
-            <div className="w-3.5 h-3.5 border border-[#F1F0E1] flex items-center justify-center p-[1px] shrink-0">
-              <div
-                className={`w-1.5 h-2.5 bg-[#F1F0E1] ml-auto ${
-                  isSidebarOpen ? "opacity-100" : "opacity-30"
-                }`}
-              />
-            </div>
-            <span className="hidden sm:inline">
-              {isSidebarOpen ? "OCULTAR PANEL" : "MOSTRAR PANEL"}
-            </span>
-            <span className="sm:hidden font-semibold">
-              {isSidebarOpen ? "VISOR" : "PANEL"}
-            </span>
-          </button>
-
-          {/* Profile Navigation Button (if authenticated and mounted) */}
-          {isMounted && user ? (
-            <Link
-              href="/profile"
-              className="border border-[#3A3A42] bg-[#1A1A1F] hover:bg-[#506385] hover:border-[#506385] text-[#F1F0E1] text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] p-1.5 sm:px-3 sm:py-1.5 transition-colors flex items-center justify-center gap-1.5 cursor-pointer shrink-0"
-              title="Ir a Mi Perfil y Bitácora Personal"
-            >
-              <User className="w-3.5 h-3.5 text-[#506385]" />
-              <span className="hidden lg:inline">MI PERFIL</span>
-            </Link>
-          ) : null}
-
-          {/* Operator Auth Status / Access Button */}
-          <button
-            onClick={() => setAuthModalOpen(true)}
-            className={`px-2 sm:px-3 py-1.5 text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] font-[family-name:var(--font-proto)] transition-colors cursor-pointer border flex items-center gap-1.5 shrink-0 ${
-              isMounted && user
-                ? "bg-[#16222F] text-[#F1F0E1] border-[#506385] hover:bg-[#1E2E3E]"
-                : "bg-transparent text-[#F1F0E1] border-[#3A3A42] hover:bg-[#1A1A1F]"
-            }`}
-            title={isMounted && user ? `Operador: ${user.email} (Haz clic para gestionar sesión)` : "Iniciar sesión o registrarse"}
-          >
-            <span
-              className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                isMounted && user ? "bg-[#506385] animate-pulse" : "bg-[#9A9A92]"
-              }`}
-            />
-            <span className="truncate max-w-[65px] xs:max-w-[80px] sm:max-w-[110px]">
-              {isMounted && user ? user.email.split("@")[0].toUpperCase() : "ACCESO"}
-            </span>
-          </button>
         </div>
       </header>
 
-      {/* ─── 2. MAIN WORKSPACE LAYOUT ─── */}
-      <div className="relative flex-1 flex overflow-hidden">
-        {/* Left Side: Captured Celestial Field Viewport & Spectral Mixer */}
-        <div className={`relative flex-1 h-full bg-[#101015] flex flex-col ${cdsState === "down" ? "items-center justify-center p-4" : ""} overflow-hidden`}>
-          {cdsState === "down" ? (
-            <CdsDownCard lastCheckedTime={lastCheckedTime} />
-          ) : (
-            <>
-              {/* Aladin Lite WebGL Canvas locked on captured coordinates */}
-              <div className="absolute inset-0">
-                <SpaceCanvas
-                  containerId="aladin-analyze-div"
-                  initialRa={raParam}
-                  initialDec={decParam}
-                  initialFov={fovParam}
-                  primarySurvey={primarySurveyProp}
-                  secondarySurvey={secondarySurveyProp}
-                  blendOpacity={blendOpacity}
-                />
-              </div>
-
-              {/* Reticle */}
-              <PrecisionCrosshair visible={true} fov={fovParam} variant="compact" label="CENTRO DE CAPTURA" />
-
-              {/* Bottom Floating Spectral Filters & Mixing Dock */}
-              <div className="absolute bottom-2 left-2 right-2 sm:bottom-4 sm:left-4 sm:right-4 z-30 pointer-events-none flex justify-center">
-                <div className="w-full max-w-4xl bg-[#101015]/95 border border-[#2B2B31] p-2.5 sm:p-3 pointer-events-auto flex flex-col gap-2 sm:gap-2.5 font-[family-name:var(--font-proto)] select-none shadow-2xl">
-                  {/* Filter Row: 5 Spectral Surveys */}
-                  <div className="flex items-center justify-between text-[9px] sm:text-[10px] uppercase tracking-[0.14em]">
-                    <span className="text-[#F1F0E1] font-semibold">CAPAS ESPECTRALES</span>
-                    <span className="text-[#9A9A92]">05 CAPAS</span>
-                  </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                    {LABORATORY_SPECTRAL_FILTERS.map((filter) => {
-                      const isPrimary = activePrimaryFilter.id === filter.id;
-                      const isOverlay = activeOverlayFilter?.id === filter.id;
-                      const isBeingProcessed = processingFilterId === filter.id;
-
-                      return (
-                        <button
-                          key={filter.id}
-                          disabled={isProcessingFilter}
-                          onClick={() => handleApplyFilter(filter)}
-                          className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[11px] uppercase tracking-wider font-medium flex items-center gap-1.5 sm:gap-2 border transition-colors cursor-pointer ${
-                            isBeingProcessed
-                              ? "bg-[#506385]/50 border-[#506385] text-[#F1F0E1]"
-                              : isPrimary
-                              ? "bg-[#F1F0E1] text-[#101015] border-[#F1F0E1] font-bold"
-                              : isOverlay
-                              ? "bg-[#506385] text-[#F1F0E1] border-[#506385] font-bold"
-                              : "bg-[#17171C] text-[#F1F0E1] border-[#3A3A42] hover:bg-[#1A1A1F]"
-                          }`}
-                        >
-                          <span>{filter.shortLabel}</span>
-                          {isPrimary ? (
-                            <span className="px-1 py-0.2 bg-[#101015] text-[#F1F0E1] text-[8.5px] sm:text-[9px] font-bold">
-                              BASE
-                            </span>
-                          ) : isOverlay ? (
-                            <span className="px-1 py-0.2 bg-[#F1F0E1] text-[#101015] text-[8.5px] sm:text-[9px] font-bold">
-                              CAPA
-                            </span>
-                          ) : null}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {/* Spectral Blend Opacity Slider */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-4 pt-2 border-t border-[#2B2B31]">
-                    <span className="text-[9.5px] sm:text-[10px] uppercase tracking-wider text-[#F1F0E1]">
-                      MEZCLA MULTIESPECTRAL ({activeOverlayFilter ? activeOverlayFilter.shortLabel : "SIN CAPA"})
-                    </span>
-
-                    <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:flex-1 sm:max-w-sm">
-                      <input
-                        type="range"
-                        min="0"
-                        max="1"
-                        step="0.02"
-                        value={blendOpacity}
-                        onChange={(e) => setBlendOpacity(parseFloat(e.target.value))}
-                        className="w-full accent-[#F1F0E1] cursor-pointer h-1.5 bg-[#2B2B31]"
-                      />
-                      <span className="text-[18px] sm:text-[20px] font-bold text-[#F1F0E1] tabular-nums w-12 text-right">
-                        {Math.round(blendOpacity * 100)}%
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </>
-          )}
-        </div>
-
-        {/* ─── 3. RIGHT SIDE: ASTROPHYSICAL ANALYSIS DASHBOARD PANEL ─── */}
-        <aside
-          id="laboratory-analysis-panel"
-          aria-hidden={!isSidebarOpen}
-          className={`h-full border-l border-[#2B2B31] bg-[#101015] overflow-y-auto p-2.5 sm:p-3 transition-all duration-200 ease-in-out font-[family-name:var(--font-proto)] ${
-            isSidebarOpen
-              ? "fixed inset-x-0 top-14 bottom-0 z-40 w-full md:relative md:inset-auto md:top-auto md:bottom-auto md:z-20 md:w-[480px] lg:w-[540px] md:shrink-0 opacity-100 translate-x-0"
-              : "w-0 p-0 border-l-0 opacity-0 pointer-events-none translate-x-full overflow-hidden hidden md:block"
-          }`}
+      {/* ─── Selector de capas espectrales ─── */}
+      {cdsState === "ok" && (
+        <section
+          aria-label="Selector de banda espectral"
+          className="pointer-events-none absolute inset-x-unit-3 bottom-unit-3 z-30 flex flex-col items-start gap-unit-2 sm:inset-x-auto sm:bottom-unit-5 sm:left-unit-5 sm:max-w-[560px]"
         >
-          {/* Mobile Return to Visor bar (only visible on < md) */}
-          <div className="md:hidden flex items-center justify-between p-2.5 mb-2.5 bg-[#17171C] border border-[#2B2B31]">
-            <div className="flex items-center gap-2 text-xs uppercase tracking-wider text-[#F1F0E1] font-semibold">
-              <div className="w-2 h-2 bg-[#506385]" />
-              <span>PANEL DE ANÁLISIS</span>
-            </div>
-            <button
-              onClick={() => setIsSidebarOpen(false)}
-              className="px-2.5 py-1 text-[10px] uppercase tracking-wider bg-[#506385] text-[#F1F0E1] font-semibold flex items-center gap-1 cursor-pointer"
-            >
-              <ArrowLeft className="w-3 h-3" />
-              <span>VOLVER AL VISOR</span>
-            </button>
+          <div
+            role="radiogroup"
+            aria-label="Capas espectrales"
+            className="pointer-events-auto inline-flex max-w-full flex-wrap items-center gap-unit-1 rounded-control border border-outline-variant bg-surface-container/90 p-unit-1 backdrop-blur-md"
+          >
+            {LABORATORY_SPECTRAL_FILTERS.map((filter) => {
+              const isActive = activeFilter.id === filter.id;
+              const isBeingProcessed = processingFilterId === filter.id;
+
+              return (
+                <button
+                  key={filter.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={isActive}
+                  disabled={isProcessingFilter}
+                  onClick={() => handleApplyFilter(filter)}
+                  className={cn(
+                    "rounded-[6px] px-unit-3 py-unit-1 font-label text-label-sm whitespace-nowrap transition-colors duration-150 ease-out",
+                    isActive
+                      ? "bg-primary text-on-primary"
+                      : "text-on-surface-variant hover:text-on-surface",
+                    isBeingProcessed && "bg-surface-container-highest text-on-surface opacity-70",
+                    "disabled:cursor-not-allowed"
+                  )}
+                >
+                  {FILTER_SHORT_LABELS[filter.id] ?? filter.shortLabel}
+                </button>
+              );
+            })}
           </div>
-          <div className="grid grid-cols-2 gap-2 pb-8">
-            {/* ── CARD 1: IDENTIFICACIÓN CELESTE (Full Width) ── */}
-            <div className="col-span-2 bg-[#1A1A1F] border border-[#2B2B31] p-3.5 sm:p-4 space-y-2">
-              <div className="flex items-center justify-between text-[9.5px] uppercase tracking-[0.16em]">
-                <span className="text-[#9A9A92]">IDENTIFICACIÓN CELESTE</span>
-                <span className="text-[#F1F0E1]/80 truncate max-w-[200px]">
-                  {identifiedTarget?.designation || (activeState === "unavailable" ? "CDS / SIMBAD OFF" : activeState === "none" ? "ICRS FIELD" : "SECTOR")}
+
+          <span className="pointer-events-auto self-start rounded-control border border-outline-variant bg-surface-container/80 px-unit-2 py-unit-1 font-mono text-mono-sm text-on-surface-variant backdrop-blur-md tabular-nums">
+            Sector fijo · AR {coords.raHms} · Dec {coords.decDms} · {fovInfo.rawText}
+          </span>
+        </section>
+      )}
+
+      {/* ─── Panel lateral de análisis ─── */}
+      <aside
+        id="laboratory-analysis-panel"
+        aria-label="Panel de análisis espectroscópico"
+        aria-hidden={!isSidebarOpen}
+        className={cn(
+          "fixed inset-0 z-50 flex h-full w-full flex-col overflow-hidden bg-surface",
+          "md:absolute md:inset-auto md:bottom-unit-5 md:right-unit-5 md:top-[76px] md:z-30 md:h-auto md:w-[520px]",
+          "md:rounded-card md:border md:border-outline-variant md:bg-surface-container/90 md:backdrop-blur-md",
+          isSidebarOpen ? "surface-enter" : "hidden"
+        )}
+      >
+        <header className="flex shrink-0 items-center justify-between gap-unit-3 border-b border-outline-variant p-unit-3 sm:p-unit-4">
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            onClick={toggleSidebar}
+            aria-expanded={isSidebarOpen}
+            aria-controls="laboratory-analysis-panel"
+            className="md:hidden"
+          >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+            Volver al visor
+          </Button>
+
+          <span className="hidden font-mono text-mono-sm text-on-surface-variant md:inline">
+            Panel de análisis
+          </span>
+
+          <div className="flex items-center gap-unit-2">
+            <span className="md:hidden">{identityChip}</span>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              onClick={toggleSidebar}
+              aria-expanded={isSidebarOpen}
+              aria-controls="laboratory-analysis-panel"
+              title="Ocultar panel"
+              className="hidden md:inline-flex"
+            >
+              <PanelRightClose className="h-4 w-4" aria-hidden="true" />
+              Ocultar panel
+            </Button>
+          </div>
+        </header>
+
+        <div className="scrollbar-none flex-1 overflow-y-auto p-unit-3 sm:p-unit-4">
+          <div className="flex flex-col gap-unit-3">
+            {/* ── Identificación celeste ── */}
+            <Card tone="low" className="flex flex-col gap-unit-3 p-unit-4">
+              <div className="flex items-center justify-between gap-unit-3">
+                {isIdentifying ? (
+                  <Badge status="neutral">Identificando</Badge>
+                ) : (
+                  <Badge status={stateStatus}>{stateLabel}</Badge>
+                )}
+                <span className="truncate font-mono text-mono-sm text-on-surface-variant">
+                  {constellation}
                 </span>
               </div>
 
               {isIdentifying ? (
-                <div className="py-4 flex items-center gap-2 text-xs text-[#9A9A92]">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#F1F0E1]" />
-                  <span>CLASIFICANDO EXTENSIÓN ANGULAR...</span>
+                <div className="flex items-center gap-unit-2 py-unit-4 text-body-sm text-on-surface-variant">
+                  <Loader2 className="h-4 w-4 animate-spin text-on-surface" aria-hidden="true" />
+                  <span>Clasificando extensión angular…</span>
                 </div>
               ) : (
                 <>
-                  <h2 className="text-[22px] sm:text-[26px] font-bold text-[#F1F0E1] uppercase tracking-wide leading-tight truncate">
-                    {activeState === "unavailable"
-                      ? "SIMBAD NO DISPONIBLE"
-                      : activeState === "none"
-                      ? "CAMPO SIN OBJETO CATALOGADO"
-                      : identifiedTarget?.name || "SECTOR CÓSMICO"}
-                  </h2>
+                  <div className="flex flex-col gap-unit-1">
+                    <h1 className="font-headline text-headline-lg text-on-surface">{headingName}</h1>
+                    {identifiedTarget?.objectType && (
+                      <span className="font-mono text-mono-sm text-on-surface-variant">
+                        {identifiedTarget.objectType}
+                      </span>
+                    )}
+                    {headingDescription && (
+                      <p className="mt-unit-1 text-body-sm text-on-surface-variant">
+                        {headingDescription}
+                      </p>
+                    )}
+                  </div>
 
                   {currentMatch?.simbadUnavailable && (
-                    <div className="p-2 border border-[#C9B98F]/40 bg-[#C9B98F]/10 flex items-center gap-2 text-[10px] text-[#C9B98F] tracking-wide uppercase font-mono">
-                      <span className="w-1.5 h-1.5 bg-[#C9B98F] animate-pulse shrink-0" />
-                      <span>SIMBAD no disponible: mostrando solo catálogo local</span>
+                    <div className="flex items-center gap-unit-2 rounded-control border border-outline-variant bg-surface-container-high px-unit-3 py-unit-2 text-body-sm text-on-surface">
+                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-error" aria-hidden="true" />
+                      <span>SIMBAD no disponible: mostrando solo el catálogo local.</span>
                     </div>
                   )}
 
-                  <div className="flex items-center gap-2 flex-wrap">
-                    {activeState === "edge" && identifiedTarget ? (
-                      <span className="inline-block border border-[#506385] bg-[#506385]/20 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#F1F0E1]">
-                        BORDE DE {identifiedTarget.name.toUpperCase()} · PARCIAL
+                  <div className="grid grid-cols-2 gap-unit-3 border-t border-outline-variant pt-unit-3">
+                    <div className="flex min-w-0 flex-col gap-unit-1">
+                      <span className="text-body-sm text-on-surface-variant">Distancia</span>
+                      <span
+                        className="truncate font-mono text-mono-md text-on-surface tabular-nums"
+                        title={distanceInfo.fullText}
+                      >
+                        {distanceInfo.fullText}
                       </span>
-                    ) : activeState === "inside" && identifiedTarget ? (
-                      <span className="inline-block border border-[#3A3A42] bg-[#101015]/60 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#F1F0E1]">
-                        {identifiedTarget.objectType.toUpperCase()}
-                      </span>
-                    ) : (
-                      <span className="inline-block border border-[#3A3A42] bg-[#101015]/60 px-2 py-0.5 text-[10px] uppercase tracking-wider text-[#9A9A92]">
-                        SIN OBJETO EN HUELLA ANGULAR
-                      </span>
-                    )}
-
-                    {identifiedTarget?.sizeSource && (
-                      <span className="text-[9px] uppercase font-mono px-1.5 py-0.5 bg-[#101015] border border-[#2B2B31] text-[#9A9A92]">
-                        TAMAÑO: {identifiedTarget.sizeSource.toUpperCase()}
-                      </span>
-                    )}
-                  </div>
-
-                  {/* Detalle para 'none': Selección manual de candidatos en el cono */}
-                  {activeState === "none" && currentMatch?.candidates && currentMatch.candidates.length > 0 && (
-                    <div className="pt-2 border-t border-[#2B2B31] space-y-1.5">
-                      <span className="text-[9px] uppercase tracking-[0.14em] text-[#9A9A92] block">
-                        CANDIDATOS CERCANOS EN EL CONO (HASTA 5) — SELECCIONAR:
-                      </span>
-                      <div className="space-y-1">
-                        {currentMatch.candidates.slice(0, 5).map((cand) => (
-                          <button
-                            key={cand.id || cand.name}
-                            onClick={() => setSelectedCandidate(cand)}
-                            className="w-full p-2 bg-[#101015] border border-[#2B2B31] hover:border-[#506385] text-left flex items-center justify-between text-[11px] uppercase transition-colors cursor-pointer"
-                          >
-                            <div>
-                              <span className="text-[#F1F0E1] font-medium block">{cand.name}</span>
-                              <span className="text-[#9A9A92] text-[9.5px] block">{cand.objectType}</span>
-                            </div>
-                            <span className="text-[#9A9A92] text-[10px] tabular-nums font-mono">
-                              {(cand.separationDeg * 60).toFixed(1)}&apos;
-                            </span>
-                          </button>
-                        ))}
-                      </div>
                     </div>
-                  )}
-
-                  {/* Reset si se seleccionó manualmente */}
-                  {selectedCandidate && (
-                    <button
-                      onClick={() => setSelectedCandidate(null)}
-                      className="text-[9.5px] uppercase tracking-wider text-[#9A9A92] hover:text-[#F1F0E1] underline cursor-pointer pt-1"
-                    >
-                      Restablecer a detección automática
-                    </button>
-                  )}
-
-                  {/* Astrometric details toggle bar with circular button */}
-                  <div className="pt-2 border-t border-[#2B2B31] flex items-center justify-between">
-                    <span className="text-[10px] uppercase tracking-[0.14em] text-[#9A9A92]">
-                      DETALLES ASTROMÉTRICOS
-                    </span>
-                    <button
-                      onClick={() => setShowFullDossier((v) => !v)}
-                      className="w-8 h-8 rounded-full bg-[#F1F0E1] text-[#101015] flex items-center justify-center hover:opacity-90 active:scale-95 transition-all cursor-pointer"
-                      title={showFullDossier ? "Ocultar detalles astrométricos" : "Ver detalles astrométricos"}
-                    >
-                      <ArrowUpRight className="w-4 h-4 text-[#101015]" strokeWidth={2.5} />
-                    </button>
+                    <div className="flex flex-col gap-unit-1">
+                      <span className="text-body-sm text-on-surface-variant">Confianza promedio</span>
+                      <span className="font-mono text-mono-md text-on-surface tabular-nums">
+                        {averageConfidence}%
+                      </span>
+                    </div>
                   </div>
 
-                  {/* Collapsible Astrometric Details */}
-                  {showFullDossier && (
-                    <div className="space-y-2 pt-2 border-t border-[#2B2B31] text-[10px] uppercase animate-in fade-in duration-150">
-                      <div className="grid grid-cols-2 gap-2">
-                        <div className="p-2 border border-[#2B2B31] bg-[#101015]">
-                          <span className="text-[#9A9A92] block text-[8.5px]">RA J2000</span>
-                          <span className="text-[#F1F0E1] tabular-nums font-medium">{coords.raHms}</span>
-                        </div>
-                        <div className="p-2 border border-[#2B2B31] bg-[#101015]">
-                          <span className="text-[#9A9A92] block text-[8.5px]">DEC J2000</span>
-                          <span className="text-[#F1F0E1] tabular-nums font-medium">{coords.decDms}</span>
-                        </div>
-                      </div>
+                  {distanceInfo.isUnreliable && (
+                    <p className="text-body-sm text-on-surface-variant">
+                      Sin paralaje trigonométrico suficiente en CDS / Gaia para acotar la distancia de
+                      forma fiable.
+                    </p>
+                  )}
 
-                      {identifiedTarget?.majorDiameterArcmin && (
-                        <div className="p-2 border border-[#2B2B31] bg-[#101015] space-y-0.5">
-                          <span className="text-[#9A9A92] block text-[8.5px]">DIMENSIONES ANGULARES (DIÁMETROS)</span>
-                          <div className="text-[#F1F0E1] text-[10px] tabular-nums">
-                            {identifiedTarget.majorDiameterArcmin.toFixed(1)}&apos; ×{" "}
-                            {(identifiedTarget.minorDiameterArcmin ?? identifiedTarget.majorDiameterArcmin).toFixed(1)}&apos;
-                            {identifiedTarget.positionAngleDeg ? ` (PA ${identifiedTarget.positionAngleDeg}°)` : ""}
-                          </div>
-                        </div>
-                      )}
-
-                      {identifiedTarget?.spectralFeatures && identifiedTarget.spectralFeatures.length > 0 && (
-                        <div className="p-2 border border-[#2B2B31] bg-[#101015] space-y-1">
-                          <span className="text-[#9A9A92] block text-[8.5px]">FIRMAS CATALOGADAS</span>
-                          {identifiedTarget.spectralFeatures.map((feat, idx) => (
-                            <div key={idx} className="text-[#F1F0E1] text-[9.5px]">
-                              • {feat.toUpperCase()}
-                            </div>
+                  {/* Candidatos cercanos cuando el campo está sin objeto */}
+                  {activeState === "none" &&
+                    currentMatch?.candidates &&
+                    currentMatch.candidates.length > 0 && (
+                      <div className="flex flex-col gap-unit-2 border-t border-outline-variant pt-unit-3">
+                        <span className="text-body-sm text-on-surface-variant">
+                          Candidatos cercanos en el cono
+                        </span>
+                        <div className="flex flex-col gap-unit-2">
+                          {currentMatch.candidates.slice(0, 5).map((cand) => (
+                            <button
+                              key={cand.id || cand.name}
+                              type="button"
+                              onClick={() => setSelectedCandidate(cand)}
+                              className="flex w-full items-center justify-between gap-unit-3 rounded-control border border-outline-variant bg-surface-container px-unit-3 py-unit-2 text-left transition-colors duration-150 ease-out hover:bg-surface-container-high"
+                            >
+                              <span className="flex min-w-0 flex-col">
+                                <span className="truncate font-title text-title-md text-on-surface">
+                                  {cand.name}
+                                </span>
+                                <span className="truncate text-body-sm text-on-surface-variant">
+                                  {cand.objectType}
+                                </span>
+                              </span>
+                              <span className="shrink-0 font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                                {(cand.separationDeg * 60).toFixed(1)}&apos;
+                              </span>
+                            </button>
                           ))}
                         </div>
+                        {selectedCandidate && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setSelectedCandidate(null)}
+                            className="self-start"
+                          >
+                            Restablecer a detección automática
+                          </Button>
+                        )}
+                      </div>
+                    )}
+
+                  {/* Detalles astrométricos (progressive disclosure) */}
+                  <div className="border-t border-outline-variant pt-unit-3">
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => setShowFullDossier((v) => !v)}
+                      aria-expanded={showFullDossier}
+                      className="w-full justify-between"
+                    >
+                      Detalles astrométricos
+                      {showFullDossier ? (
+                        <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                      ) : (
+                        <ChevronDown className="h-4 w-4" aria-hidden="true" />
                       )}
-                    </div>
-                  )}
+                    </Button>
+
+                    {showFullDossier && (
+                      <div className="flex flex-col gap-unit-2 pt-unit-2">
+                        <div className="grid grid-cols-2 gap-unit-2">
+                          <div className="flex flex-col gap-unit-1 rounded-control border border-outline-variant bg-surface-container p-unit-2">
+                            <span className="text-body-sm text-on-surface-variant">RA J2000</span>
+                            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+                              {coords.raHms}
+                            </span>
+                          </div>
+                          <div className="flex flex-col gap-unit-1 rounded-control border border-outline-variant bg-surface-container p-unit-2">
+                            <span className="text-body-sm text-on-surface-variant">Dec J2000</span>
+                            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+                              {coords.decDms}
+                            </span>
+                          </div>
+                        </div>
+
+                        {identifiedTarget?.majorDiameterArcmin && (
+                          <div className="flex flex-col gap-unit-1 rounded-control border border-outline-variant bg-surface-container p-unit-2">
+                            <span className="text-body-sm text-on-surface-variant">
+                              Dimensiones angulares
+                            </span>
+                            <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+                              {identifiedTarget.majorDiameterArcmin.toFixed(1)}&apos; ×{" "}
+                              {(identifiedTarget.minorDiameterArcmin ??
+                                identifiedTarget.majorDiameterArcmin
+                              ).toFixed(1)}
+                              &apos;
+                              {identifiedTarget.positionAngleDeg
+                                ? ` (PA ${identifiedTarget.positionAngleDeg}°)`
+                                : ""}
+                            </span>
+                            {identifiedTarget.sizeSource && (
+                              <span className="text-body-sm text-on-surface-variant">
+                                Tamaño: {identifiedTarget.sizeSource}
+                              </span>
+                            )}
+                          </div>
+                        )}
+
+                        {identifiedTarget?.spectralFeatures &&
+                          identifiedTarget.spectralFeatures.length > 0 && (
+                            <div className="flex flex-col gap-unit-2 rounded-control border border-outline-variant bg-surface-container p-unit-2">
+                              <span className="text-body-sm text-on-surface-variant">
+                                Firmas catalogadas
+                              </span>
+                              <ul className="flex flex-col gap-unit-1">
+                                {identifiedTarget.spectralFeatures.map((feat, idx) => (
+                                  <li
+                                    key={idx}
+                                    className="font-mono text-mono-sm text-on-surface"
+                                  >
+                                    {feat}
+                                  </li>
+                                ))}
+                              </ul>
+                            </div>
+                          )}
+                      </div>
+                    )}
+                  </div>
                 </>
               )}
-            </div>
+            </Card>
 
-            {/* ── CARD 2: DISTANCIA (Col 1) ── */}
-            <div className="bg-[#506385] border border-[#506385] p-3.5 sm:p-4 flex flex-col justify-between min-h-[140px]">
-              <span className="text-[9.5px] uppercase tracking-[0.16em] text-[#F1F0E1]/80 block">
-                DISTANCIA
-              </span>
-
-              {distanceInfo.isUnreliable ? (
-                <div className="my-auto py-1.5">
-                  <div className="text-[13px] sm:text-[14px] font-bold text-[#F1F0E1] uppercase tracking-wide leading-tight">
-                    NO CALCULABLE DE FORMA FIABLE
-                  </div>
-                  <p className="text-[10px] text-[#F1F0E1]/90 leading-snug mt-1.5 font-sans normal-case">
-                    Para este objeto no se dispone de datos de paralaje trigonométrico suficientes en CDS / Gaia para determinar su distancia con precisión.
-                  </p>
-                </div>
-              ) : (
-                <div className="my-auto">
-                  <div
-                    className={`${
-                      distanceInfo.isKnown
-                        ? "text-[38px] sm:text-[46px]"
-                        : "text-[30px] sm:text-[38px]"
-                    } font-bold text-[#F1F0E1] leading-none tabular-nums my-1`}
-                  >
-                    {distanceInfo.value}
-                  </div>
-                  <div className="text-[9.5px] uppercase tracking-[0.14em] text-[#F1F0E1]/80">
-                    {distanceInfo.unit}
-                  </div>
-                </div>
-              )}
-
-              <div className="pt-2 border-t border-[#F1F0E1]/20 flex items-center justify-between text-[9.5px] uppercase tracking-wider text-[#F1F0E1]/80">
-                <span>PARALAJE ESTELAR</span>
-                <span className="text-[#F1F0E1] font-semibold">
-                  {distanceInfo.isKnown ? "VERIFICADO" : distanceInfo.isUnreliable ? "NO ACOTADO" : "N/A (FONDO)"}
+            {/* ── Composición elemental ── */}
+            <Card tone="low" className="flex flex-col gap-unit-4 p-unit-4">
+              <header className="flex items-baseline justify-between gap-unit-3">
+                <h2 className="font-title text-title-md text-on-surface">
+                  {activeState === "none" ? "Composición elemental (campo difuso)" : "Composición elemental"}
+                </h2>
+                <span className="shrink-0 font-mono text-mono-sm text-on-surface-variant">
+                  {analysis.detectedElements.length} firmas
                 </span>
-              </div>
-            </div>
+              </header>
 
-            {/* ── CARD 3: CONSTELACIÓN (Col 2) ── */}
-            <div className="bg-[#1A1A1F] border border-[#2B2B31] p-3.5 sm:p-4 flex flex-col justify-between min-h-[140px]">
-              <div>
-                <span className="text-[9.5px] uppercase tracking-[0.16em] text-[#9A9A92] block">
-                  CONSTELACIÓN
-                </span>
-                <div className="text-[19px] sm:text-[22px] font-bold uppercase text-[#F1F0E1] leading-tight my-1 truncate">
-                  {constellation.replace(/\s*\([^)]*\)/, "") || "CAMPO"}
-                </div>
-                <div className="text-[9.5px] uppercase text-[#9A9A92] truncate">
-                  {constellation.includes("(") ? constellation.slice(constellation.indexOf("(")) : `(${constellation.toUpperCase()} SECTOR)`}
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-[#2B2B31] flex items-center justify-between text-[9.5px] uppercase tracking-wider">
-                <span className="text-[#9A9A92]">CATÁLOGO</span>
-                <span className="text-[#F1F0E1] font-semibold">
-                  {identifiedTarget?.source === "local_dossier"
-                    ? "DOSSIER LOCAL"
-                    : identifiedTarget?.source === "simbad_api"
-                    ? "SIMBAD (CDS)"
-                    : "CAMPO ABIERTO"}
-                </span>
-              </div>
-            </div>
-
-            {/* ── CARD 4: DESCRIPCIÓN CON ARTE GEOMÉTRICO (Full Width) ── */}
-            <div className="col-span-2 bg-[#506385] border border-[#506385] p-3.5 sm:p-4 relative overflow-hidden">
-              {/* Concentric arcs and radial lines in cream at 55% */}
-              <svg
-                aria-hidden="true"
-                className="absolute top-0 right-0 w-36 h-36 pointer-events-none"
-                viewBox="0 0 144 144"
-                fill="none"
-              >
-                <circle cx="144" cy="0" r="130" stroke="#F1F0E1" strokeOpacity="0.30" strokeWidth="1" />
-                <circle cx="144" cy="0" r="95" stroke="#F1F0E1" strokeOpacity="0.45" strokeWidth="1" />
-                <circle cx="144" cy="0" r="60" stroke="#F1F0E1" strokeOpacity="0.55" strokeWidth="1" />
-                <circle cx="144" cy="0" r="25" stroke="#F1F0E1" strokeOpacity="0.45" strokeWidth="1" />
-                <line x1="144" y1="0" x2="30" y2="130" stroke="#F1F0E1" strokeOpacity="0.30" strokeWidth="1" />
-                <line x1="144" y1="0" x2="70" y2="140" stroke="#F1F0E1" strokeOpacity="0.35" strokeWidth="1" />
-                <line x1="144" y1="0" x2="0" y2="90" stroke="#F1F0E1" strokeOpacity="0.30" strokeWidth="1" />
-              </svg>
-
-              <span className="text-[9.5px] uppercase tracking-[0.16em] text-[#F1F0E1]/80 mb-2 block">
-                DESCRIPCIÓN
-              </span>
-              <p className="text-[11px] sm:text-[11.5px] uppercase tracking-wide text-[#F1F0E1] leading-relaxed relative z-10 max-w-[92%]">
-                {identifiedTarget?.description?.toUpperCase() ||
-                  "SECTOR DE CIELO PROFUNDO SIN SINGULARIDAD CATALOGADA DENTRO DE SU EXTENSIÓN ANGULAR. EL CAMPO CORRESPONDE A RADIACIÓN DIFUSA Y ESTRELLAS DE CAMPO NO RESUELTAS."}
-              </p>
-            </div>
-
-            {/* ── CARD 5: COMPOSICIÓN Y RÉGIMEN FÍSICO (Full Width) ── */}
-            <div className="col-span-2 bg-[#1A1A1F] border border-[#2B2B31] p-3.5 sm:p-4 space-y-3">
-              <div className="flex items-center justify-between text-[9.5px] uppercase tracking-[0.16em]">
-                <span className="text-[#9A9A92]">
-                  {activeState === "none"
-                    ? "COMPOSICIÓN Y RÉGIMEN FÍSICO (CAMPO DIFUSO)"
-                    : "COMPOSICIÓN Y RÉGIMEN FÍSICO"}
-                </span>
-                <span className="text-[#9A9A92]">{analysis.detectedElements.length} FIRMAS ACTIVAS</span>
-              </div>
-
-              {/* Indicador de análisis parcial si es 'edge' */}
               {isPartial && (
-                <div className="px-2.5 py-1 bg-[#506385]/20 border border-[#506385] text-[9.5px] uppercase tracking-wider text-[#F1F0E1] flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 bg-[#F1F0E1]" />
-                  <span>ANÁLISIS PARCIAL · PERIFERIA DE HUELLA ANGULAR (NO ATRIBUIDO AL 100%)</span>
+                <div className="flex items-center gap-unit-2 rounded-control border border-outline-variant bg-surface-container-high px-unit-3 py-unit-2 text-body-sm text-on-surface">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-on-surface-variant" aria-hidden="true" />
+                  <span>Análisis parcial: periferia de la huella angular, no atribuido al 100%.</span>
                 </div>
               )}
 
-              {/* Top half: Hero metric + 3-bar vertical histogram */}
-              <div className="flex items-end justify-between gap-4 pt-1">
-                <div>
-                  <div className="text-[44px] sm:text-[52px] font-bold text-[#F1F0E1] leading-none tabular-nums">
-                    {analysis.detectedElements[0]?.abundancePct || 85}
-                    <span className="text-[26px] font-normal">%</span>
-                  </div>
-                  <div className="text-[9.5px] uppercase tracking-wider text-[#9A9A92] mt-1">
-                    {analysis.detectedElements[0]?.formula?.split(" ")[0]?.toUpperCase() || "H-ALFA"} · DOMINANTE
-                  </div>
-                </div>
-
-                {/* 3 Vertical Bars Histogram */}
-                <div className="flex items-end gap-3 h-24 pb-1">
-                  {/* Bar 1: Dominant in --accent */}
-                  <div className="flex flex-col items-center gap-1 w-10">
-                    <span className="text-[9.5px] text-[#F1F0E1] tabular-nums font-bold">
-                      {analysis.detectedElements[0]?.abundancePct || 85}%
-                    </span>
-                    <div
-                      className="w-full bg-[#506385] transition-all duration-300"
-                      style={{ height: `${(analysis.detectedElements[0]?.abundancePct || 85) * 0.7}px` }}
-                    />
-                    <span className="text-[8.5px] text-[#9A9A92] uppercase mt-0.5 truncate max-w-full">
-                      {analysis.detectedElements[0]?.formula?.split(" ")[0] || "H-ALFA"}
-                    </span>
-                  </div>
-
-                  {/* Bar 2: in --beige */}
-                  <div className="flex flex-col items-center gap-1 w-10">
-                    <span className="text-[9.5px] text-[#F1F0E1] tabular-nums font-bold">
-                      {analysis.detectedElements[1]?.abundancePct || 76}%
-                    </span>
-                    <div
-                      className="w-full bg-[#B7B6A8] transition-all duration-300"
-                      style={{ height: `${(analysis.detectedElements[1]?.abundancePct || 76) * 0.7}px` }}
-                    />
-                    <span className="text-[8.5px] text-[#9A9A92] uppercase mt-0.5 truncate max-w-full">
-                      {analysis.detectedElements[1]?.formula?.split(" ")[0] || "FOTO."}
-                    </span>
-                  </div>
-
-                  {/* Bar 3: in --beige */}
-                  <div className="flex flex-col items-center gap-1 w-10">
-                    <span className="text-[9.5px] text-[#F1F0E1] tabular-nums font-bold">
-                      {analysis.detectedElements[2]?.abundancePct || 48}%
-                    </span>
-                    <div
-                      className="w-full bg-[#B7B6A8] transition-all duration-300"
-                      style={{ height: `${(analysis.detectedElements[2]?.abundancePct || 48) * 0.7}px` }}
-                    />
-                    <span className="text-[8.5px] text-[#9A9A92] uppercase mt-0.5 truncate max-w-full">
-                      {analysis.detectedElements[2]?.formula?.split(" ")[0] || "[O III]"}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Bottom half: Element summary rows */}
-              <div className="space-y-1.5 pt-2 border-t border-[#2B2B31]">
-                {analysis.detectedElements.slice(0, 3).map((el, i) => (
-                  <div
-                    key={i}
-                    className="flex items-center justify-between py-1 text-[11px] border-b border-[#2B2B31]/50 last:border-b-0"
-                  >
-                    <span className="text-[#F1F0E1] font-medium">{el.formula}</span>
-                    <span className="text-[#9A9A92] uppercase text-[9.5px]">{el.name.toUpperCase()}</span>
-                  </div>
-                ))}
-              </div>
-
-              {/* Progressive disclosure toggle */}
-              {analysis.detectedElements.length > 3 && (
-                <div className="pt-1">
-                  <button
-                    onClick={toggleChemistry}
-                    className="w-full py-1.5 px-3 bg-[#101015] border border-[#3A3A42] text-[10px] uppercase text-[#F1F0E1] flex items-center justify-between hover:bg-[#17171C] transition-colors cursor-pointer"
-                  >
-                    <span>{showFullChemistry ? "OCULTAR DETALLE QUÍMICO" : "VER DETALLE QUÍMICO Y BANDAS"}</span>
-                    {showFullChemistry ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
-                  </button>
-
-                  {showFullChemistry && (
-                    <div className="space-y-1.5 pt-2 animate-in fade-in duration-150">
-                      {analysis.detectedElements.slice(3).map((el, i) => (
-                        <div
-                          key={i}
-                          className="flex items-center justify-between py-1 text-[10px] uppercase border-b border-[#2B2B31]"
-                        >
-                          <span className="text-[#F1F0E1]">{el.formula}</span>
-                          <span className="text-[#9A9A92]">{el.abundancePct}% · {el.detectionBand.toUpperCase()}</span>
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
-              )}
-            </div>
-
-            {/* ── CARD 6: RÉGIMEN TÉRMICO (Col 1) ── */}
-            <div className="bg-[#1A1A1F] border border-[#2B2B31] p-3.5 sm:p-4 flex flex-col justify-between min-h-[140px]">
-              <span className="text-[9.5px] uppercase tracking-[0.16em] text-[#9A9A92] block">
-                RÉGIMEN TÉRMICO
-              </span>
-              <div className="space-y-2.5 my-1">
-                <div>
-                  <div className="text-[26px] sm:text-[30px] font-bold text-[#F1F0E1] leading-none tabular-nums">
-                    {minTemp}
-                  </div>
-                  <div className="text-[8.5px] uppercase tracking-[0.14em] text-[#9A9A92] mt-0.5">
-                    MÍN / K
-                  </div>
-                </div>
-                <div className="pt-2 border-t border-[#2B2B31]">
-                  <div className="text-[26px] sm:text-[30px] font-bold text-[#F1F0E1] leading-none tabular-nums">
-                    {maxTemp}
-                  </div>
-                  <div className="text-[8.5px] uppercase tracking-[0.14em] text-[#9A9A92] mt-0.5">
-                    MÁX / K
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* ── CARD 7: CAMPO RADIATIVO EN --BEIGE (Col 2) ── */}
-            <div className="bg-[#B7B6A8] border border-[#B7B6A8] p-3.5 sm:p-4 flex flex-col justify-between min-h-[140px] text-[#101015]">
-              <div className="flex items-center justify-between">
-                <span className="text-[9.5px] uppercase tracking-[0.16em] text-[#101015]/75 font-semibold">
-                  CAMPO RADIATIVO
-                </span>
-                <div className="w-7 h-7 rounded-full bg-[#101015] text-[#F1F0E1] flex items-center justify-center">
-                  <ArrowUpRight className="w-4 h-4 text-[#F1F0E1]" strokeWidth={2.5} />
-                </div>
-              </div>
-
-              <div className="text-[22px] sm:text-[25px] font-bold uppercase tracking-tight text-[#101015] leading-none my-2">
-                {analysis.radiationFieldIntensity.toUpperCase()}
-              </div>
-
-              {/* 5-segment meter */}
-              <div className="grid grid-cols-5 gap-1 pt-1">
-                {[1, 2, 3, 4, 5].map((seg) => {
-                  const activeCount =
-                    analysis.radiationFieldIntensity === "Extrema"
-                      ? 5
-                      : analysis.radiationFieldIntensity === "Alta"
-                      ? 4
-                      : analysis.radiationFieldIntensity === "Moderada"
-                      ? 3
-                      : 1;
-                  const isFilled = seg <= activeCount;
+              <div className="flex flex-col gap-unit-3">
+                {visibleElements.map((el) => {
+                  const width = Math.min(100, Math.max(0, el.abundancePct));
                   return (
-                    <div
-                      key={seg}
-                      className={`h-2 ${isFilled ? "bg-[#101015]" : "bg-[#101015]/20"}`}
-                    />
+                    <div key={el.formula} className="flex flex-col gap-unit-1">
+                      <div className="flex items-baseline justify-between gap-unit-3">
+                        <span className="truncate font-mono text-mono-sm text-on-surface">
+                          {el.formula}
+                        </span>
+                        <span className="shrink-0 font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                          {el.abundancePct}% · conf. {el.confidencePct}%
+                        </span>
+                      </div>
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-highest">
+                        <div
+                          className="h-full rounded-full bg-primary transition-[width] duration-300 ease-out"
+                          style={{ width: `${width}%` }}
+                        />
+                      </div>
+                      <span className="truncate text-body-sm text-on-surface-variant">{el.name}</span>
+                    </div>
                   );
                 })}
               </div>
-            </div>
 
-            {/* ── CARD 8: CONFIANZA PROMEDIO (Col 1) ── */}
-            <div className="bg-[#1A1A1F] border border-[#2B2B31] p-3.5 sm:p-4 flex flex-col items-center justify-center min-h-[140px]">
-              {/* Circular gauge ring in --accent */}
-              <div className="relative w-20 h-20 flex items-center justify-center">
-                <svg className="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
-                  <circle
-                    cx="40"
-                    cy="40"
-                    r="34"
-                    stroke="#2B2B31"
-                    strokeWidth="4"
-                    fill="none"
-                  />
-                  <circle
-                    cx="40"
-                    cy="40"
-                    r="34"
-                    stroke="#506385"
-                    strokeWidth="4"
-                    fill="none"
-                    strokeDasharray={213.6}
-                    strokeDashoffset={213.6 - (213.6 * averageConfidence) / 100}
-                    strokeLinecap="butt"
-                  />
-                </svg>
-                <span className="absolute text-[24px] font-bold text-[#F1F0E1] tabular-nums">
-                  {averageConfidence}
+              {analysis.detectedElements.length > 4 && (
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  onClick={toggleChemistry}
+                  aria-expanded={showFullChemistry}
+                  className="w-full justify-between border-t border-outline-variant pt-unit-3"
+                >
+                  {showFullChemistry ? "Ocultar detalle químico" : "Ver detalle químico y bandas"}
+                  {showFullChemistry ? (
+                    <ChevronUp className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <ChevronDown className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </Button>
+              )}
+            </Card>
+
+            {/* ── Régimen térmico y radiativo ── */}
+            <Card tone="low" className="grid grid-cols-2 gap-unit-3 p-unit-4">
+              <div className="flex flex-col gap-unit-1">
+                <span className="text-body-sm text-on-surface-variant">Régimen térmico</span>
+                <span className="font-mono text-mono-md text-on-surface tabular-nums">
+                  {minTemp}–{maxTemp} K
                 </span>
               </div>
-              <span className="text-[9px] uppercase tracking-[0.16em] text-[#9A9A92] mt-2">
-                CONF. PROMEDIO
-              </span>
-            </div>
 
-            {/* ── CARD 9: FENÓMENO DOMINANTE INFERIDO (Col 2) ── */}
-            <div className="bg-[#1A1A1F] border border-[#2B2B31] p-3.5 sm:p-4 flex flex-col justify-between min-h-[140px]">
-              <span className="text-[9px] uppercase tracking-[0.14em] text-[#9A9A92] block leading-tight">
-                FENÓMENO DOMINANTE INFERIDO
-              </span>
-              <p className="text-[11px] uppercase text-[#F1F0E1] leading-relaxed my-auto font-medium">
-                {analysis.dominantPhenomenon.toUpperCase()}
-              </p>
-            </div>
-
-            {/* ── CARD 10: METADATOS DE ESPECTRO (Full Width) ── */}
-            <div className="col-span-2 bg-[#1A1A1F] border border-[#2B2B31] p-3.5 sm:p-4 space-y-2.5">
-              <div className="flex items-center justify-between text-[9.5px] uppercase tracking-[0.16em]">
-                <span className="text-[#9A9A92]">METADATOS DE ESPECTRO</span>
-                <span className="text-[#9A9A92]">SENSORES ACTIVOS</span>
+              <div className="flex flex-col gap-unit-1">
+                <span className="text-body-sm text-on-surface-variant">Campo radiativo</span>
+                <span className="font-mono text-mono-md text-on-surface tabular-nums">
+                  {analysis.radiationFieldIntensity}
+                </span>
+                <div className="mt-unit-1 grid grid-cols-5 gap-unit-1" aria-hidden="true">
+                  {[1, 2, 3, 4, 5].map((seg) => (
+                    <div
+                      key={seg}
+                      className={cn(
+                        "h-1.5 rounded-full",
+                        seg <= radiationActiveCount ? "bg-primary" : "bg-surface-container-highest"
+                      )}
+                    />
+                  ))}
+                </div>
               </div>
 
-              <div className="space-y-1.5 pt-1">
+              <div className="col-span-2 flex flex-col gap-unit-1 border-t border-outline-variant pt-unit-3">
+                <span className="text-body-sm text-on-surface-variant">Fenómeno dominante</span>
+                <span className="text-body-md text-on-surface">{analysis.dominantPhenomenon}</span>
+              </div>
+            </Card>
+
+            {/* ── Metadatos de espectro ── */}
+            <Card tone="low" className="flex flex-col gap-unit-2 p-unit-4">
+              <header className="flex items-baseline justify-between gap-unit-3 pb-unit-1">
+                <h2 className="font-title text-title-md text-on-surface">Metadatos de espectro</h2>
+                <span className="shrink-0 font-mono text-mono-sm text-on-surface-variant">
+                  Confianza
+                </span>
+              </header>
+
+              <div className="flex flex-col">
                 {analysis.detectedElements.slice(0, 3).map((el, idx) => (
                   <div
-                    key={idx}
-                    className="flex items-center justify-between py-1.5 border-t border-[#2B2B31]"
+                    key={`${el.formula}-${idx}`}
+                    className="flex items-center justify-between gap-unit-3 border-t border-outline-variant py-unit-2 first:border-t-0"
                   >
-                    <div className="flex items-start gap-2.5">
-                      <span className="text-[10px] text-[#9A9A92] font-mono">
+                    <div className="flex min-w-0 items-baseline gap-unit-3">
+                      <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">
                         0{idx + 1}
                       </span>
-                      <div>
-                        <div className="text-[12px] text-[#F1F0E1] font-medium">
+                      <div className="flex min-w-0 flex-col">
+                        <span className="truncate font-mono text-mono-md text-on-surface">
                           {el.formula}
-                        </div>
-                        <div className="text-[9px] uppercase text-[#9A9A92]">
-                          {el.detectionBand.toUpperCase()}
-                        </div>
+                        </span>
+                        <span className="truncate text-body-sm text-on-surface-variant">
+                          {el.detectionBand}
+                        </span>
                       </div>
                     </div>
-
-                    <div className="text-[20px] font-bold text-[#F1F0E1] tabular-nums">
+                    <span className="shrink-0 font-mono text-mono-md text-on-surface tabular-nums">
                       {el.confidencePct}%
-                    </div>
+                    </span>
                   </div>
                 ))}
               </div>
-            </div>
 
-            {/* ── CARD 11: BITÁCORA DE MISIÓN DESACOPLADA (Full Width - Parte B) ── */}
-            <div className="col-span-2 bg-[#1A1A1F] border border-[#2B2B31] p-3.5 sm:p-4 space-y-3">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="text-[9.5px] uppercase tracking-[0.16em] text-[#9A9A92] font-semibold">
-                    BITÁCORA DE MISIÓN
-                  </span>
+              <div className="flex items-center justify-between gap-unit-3 border-t border-outline-variant pt-unit-3">
+                <span className="text-body-sm text-on-surface-variant">Metadatos de catálogo</span>
+                <span className="shrink-0 font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                  {catalogSourceLabel} · J2000.0
+                </span>
+              </div>
+            </Card>
+
+            {/* ── Bitácora de misión ── */}
+            <Card tone="low" className="flex flex-col gap-unit-3 p-unit-4">
+              <header className="flex flex-wrap items-center justify-between gap-unit-2">
+                <div className="flex items-center gap-unit-2">
+                  <h2 className="font-title text-title-md text-on-surface">Bitácora de misión</h2>
                   {noteSaved && (
-                    <span className="text-[#F1F0E1] font-bold text-[10px] animate-pulse">
-                      ¡REGISTRO GUARDADO!
+                    <span role="status" className="text-label-sm text-success">
+                      Registro guardado
                     </span>
                   )}
                 </div>
 
-                {/* Botones de Exportar e Importar JSON */}
-                <div className="flex flex-wrap items-center gap-1.5">
-                  <button
-                    onClick={handleExportNotes}
-                    className="border border-[#3A3A42] bg-transparent text-[#F1F0E1] hover:bg-[#101015] text-[9.5px] uppercase tracking-wider px-2 py-1 flex items-center gap-1 transition-colors cursor-pointer"
-                    title="Exportar todas las notas en formato JSON"
-                  >
-                    <Download className="w-3 h-3 text-[#9A9A92]" />
-                    <span>EXPORTAR</span>
-                  </button>
-
-                  <button
+                <div className="flex items-center gap-unit-1">
+                  <Button type="button" variant="ghost" size="sm" onClick={handleExportNotes} title="Exportar todas las notas en formato JSON">
+                    <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                    Exportar
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
                     onClick={() => fileInputRef.current?.click()}
-                    className="border border-[#3A3A42] bg-transparent text-[#F1F0E1] hover:bg-[#101015] text-[9.5px] uppercase tracking-wider px-2 py-1 flex items-center gap-1 transition-colors cursor-pointer"
                     title="Importar notas desde un archivo JSON"
                   >
-                    <Upload className="w-3 h-3 text-[#9A9A92]" />
-                    <span>IMPORTAR</span>
-                  </button>
-
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    Importar
+                  </Button>
                   {missionNotes.length > 0 && (
-                    <button
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
                       onClick={requestDeleteAllCaptureNotes}
-                      className="border border-[#5C2B2B] bg-[#251515] hover:bg-[#381A1A] text-[#FCA5A5] hover:text-[#EF4444] text-[9.5px] uppercase tracking-wider px-2 py-1 flex items-center gap-1 transition-colors cursor-pointer"
                       title="Eliminar todas las notas registradas en este sector"
+                      className="text-error hover:text-error"
                     >
-                      <Trash2 className="w-3 h-3 text-[#FCA5A5]" />
-                      <span>VACIAR</span>
-                    </button>
+                      <Trash2 className="h-3.5 w-3.5" aria-hidden="true" />
+                      Vaciar
+                    </Button>
                   )}
-
                   <input
                     type="file"
                     ref={fileInputRef}
@@ -1345,94 +1151,91 @@ function LaboratoryContent() {
                     className="hidden"
                   />
                 </div>
-              </div>
+              </header>
 
-              {/* Línea de estado requerida (B5): MODO LOCAL */}
-              <div className="text-[9px] uppercase tracking-[0.16em] text-[#9A9A92] border-b border-[#2B2B31] pb-2">
-                MODO LOCAL · las notas viven solo en este navegador
-              </div>
+              <p className="border-b border-outline-variant pb-unit-2 font-mono text-mono-sm text-on-surface-variant">
+                Modo local · las notas viven solo en este navegador
+              </p>
 
-              {/* Mensaje de error de almacenamiento / cuota si ocurre */}
               {notesError && (
-                <div className="p-2 bg-[#506385]/20 border border-[#506385] text-[#F1F0E1] text-[10px] uppercase flex items-center gap-2">
-                  <AlertTriangle className="w-3.5 h-3.5 text-[#F1F0E1] shrink-0" />
+                <div
+                  role="alert"
+                  className="flex items-center gap-unit-2 rounded-control border border-outline-variant bg-surface-container-high px-unit-3 py-unit-2 text-body-sm text-on-surface"
+                >
+                  <AlertTriangle className="h-4 w-4 shrink-0 text-error" aria-hidden="true" />
                   <span>{notesError}</span>
                 </div>
               )}
 
-              {/* Lista de notas para esta captura actual (B6) */}
-              <div className="space-y-1.5 max-h-48 overflow-y-auto pr-1 scrollbar-none">
+              <div className="scrollbar-none flex max-h-56 flex-col gap-unit-2 overflow-y-auto">
                 {missionNotes.length === 0 ? (
-                  <div className="text-[10px] uppercase text-[#9A9A92] py-2 italic text-center">
+                  <p className="py-unit-2 text-center text-body-sm text-on-surface-variant">
                     No hay observaciones registradas para este sector.
-                  </div>
+                  </p>
                 ) : (
                   missionNotes.map((note) => (
                     <div
                       key={note.id}
-                      className="p-2 border border-[#2B2B31] bg-[#101015] flex items-start justify-between gap-3 text-xs"
+                      className="flex items-start justify-between gap-unit-3 rounded-control border border-outline-variant bg-surface-container p-unit-3"
                     >
-                      <div className="flex-1 space-y-1 min-w-0">
-                        <div className="flex items-center gap-2 text-[9px] font-mono text-[#9A9A92] uppercase">
-                          <span>{new Date(note.createdAt).toLocaleDateString()}</span>
-                          <span>•</span>
-                          <span>{new Date(note.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>
-                          {note.objectName && (
-                            <>
-                              <span>•</span>
-                              <span className="text-[#F1F0E1] truncate">{note.objectName}</span>
-                            </>
-                          )}
-                        </div>
-                        <p className="text-[11px] text-[#F1F0E1] uppercase tracking-wide leading-relaxed break-words">
-                          {note.body}
-                        </p>
+                      <div className="flex min-w-0 flex-col gap-unit-1">
+                        <span className="truncate font-mono text-mono-sm text-on-surface-variant tabular-nums">
+                          {new Date(note.createdAt).toLocaleDateString()} ·{" "}
+                          {new Date(note.createdAt).toLocaleTimeString([], {
+                            hour: "2-digit",
+                            minute: "2-digit",
+                          })}
+                          {note.objectName ? ` · ${note.objectName}` : ""}
+                        </span>
+                        <p className="break-words text-body-sm text-on-surface">{note.body}</p>
                       </div>
 
-                      <button
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon"
                         onClick={() => requestDeleteNote(note)}
-                        className="w-6 h-6 rounded-full bg-[#1A1A1F] border border-[#3A3A42] hover:border-[#EF4444] text-[#9A9A92] hover:text-[#EF4444] flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+                        aria-label="Eliminar observación"
                         title="Eliminar observación"
+                        className="shrink-0"
                       >
-                        <Trash2 className="w-3 h-3" />
-                      </button>
+                        <Trash2 className="h-4 w-4" aria-hidden="true" />
+                      </Button>
                     </div>
                   ))
                 )}
               </div>
 
-              {/* Formulario de registro de nota */}
-              <div className="space-y-2 pt-1 border-t border-[#2B2B31]">
+              <div className="flex flex-col gap-unit-2 border-t border-outline-variant pt-unit-3">
+                <label htmlFor="note-body" className="sr-only">
+                  Observación técnica del sector
+                </label>
                 <textarea
+                  id="note-body"
                   value={newNoteBody}
                   onChange={(e) => setNewNoteBody(e.target.value)}
                   disabled={noteSaving}
-                  placeholder="ANOTAR HIPÓTESIS U OBSERVACIONES ESPECTRALES..."
-                  className="w-full h-16 bg-[#101015] border border-[#2B2B31] p-2 text-xs uppercase text-[#F1F0E1] placeholder-[#9A9A92]/50 focus:outline-hidden focus:border-[#506385] resize-none disabled:opacity-50"
+                  placeholder="Anotar hipótesis u observaciones espectrales…"
+                  className="h-16 w-full resize-none rounded-control border border-outline-variant bg-surface-container p-unit-3 text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:outline-none disabled:opacity-50"
                 />
 
-                <button
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="md"
                   onClick={handleSaveNote}
                   disabled={noteSaving || !newNoteBody.trim()}
-                  className="w-full py-2 bg-[#506385] disabled:bg-[#1A1A1F] disabled:text-[#9A9A92] disabled:border-[#3A3A42] disabled:cursor-not-allowed text-[#F1F0E1] text-[11px] uppercase tracking-[0.14em] font-semibold transition-colors flex items-center justify-center gap-2 hover:opacity-95 cursor-pointer border border-[#506385]"
+                  isLoading={noteSaving}
+                  className="w-full"
                 >
-                  {noteSaving ? (
-                    <>
-                      <Loader2 className="w-3.5 h-3.5 text-[#F1F0E1] animate-spin" />
-                      <span>GUARDANDO EN BASE DE DATOS...</span>
-                    </>
-                  ) : (
-                    <>
-                      <Bookmark className="w-3.5 h-3.5 text-[#F1F0E1]" />
-                      <span>REGISTRAR OBSERVACIÓN</span>
-                    </>
-                  )}
-                </button>
+                  {!noteSaving && <Bookmark className="h-4 w-4" aria-hidden="true" />}
+                  {noteSaving ? "Guardando…" : "Registrar observación"}
+                </Button>
               </div>
-            </div>
+            </Card>
           </div>
-        </aside>
-      </div>
+        </div>
+      </aside>
 
       {/* Operator Authentication Modal */}
       <AuthModal isOpen={authModalOpen} onClose={() => setAuthModalOpen(false)} />
@@ -1447,7 +1250,7 @@ function LaboratoryContent() {
         onConfirm={handleConfirmDelete}
         onClose={() => setDeleteModalState((s) => ({ ...s, isOpen: false }))}
       />
-    </div>
+    </main>
   );
 }
 
@@ -1456,10 +1259,10 @@ export default function AnalyzePage() {
     <SpaceProvider>
       <Suspense
         fallback={
-          <div className="w-screen h-screen bg-[#101015] flex flex-col items-center justify-center text-[#F1F0E1] space-y-4 font-[family-name:var(--font-proto)]">
-            <div className="w-10 h-10 border-2 border-[#506385] border-t-[#F1F0E1] animate-spin" />
-            <p className="text-xs uppercase tracking-[0.16em] text-[#9A9A92]">
-              INICIANDO LABORATORIO ASTROFÍSICO...
+          <div className="flex h-screen w-screen flex-col items-center justify-center gap-unit-4 bg-surface text-on-surface">
+            <div className="h-8 w-8 animate-spin rounded-full border-2 border-outline-variant border-t-primary" />
+            <p className="font-mono text-mono-sm text-on-surface-variant">
+              Iniciando laboratorio astrofísico…
             </p>
           </div>
         }

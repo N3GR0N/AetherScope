@@ -1,0 +1,253 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catálogo Curado — AetherScope</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F4F4F5',
+        'on-primary': '#0C0D0F',
+        'secondary': '#23252A',
+        'on-secondary': '#F4F4F5',
+        'surface': '#0C0D0F',
+        'surface-dim': '#090A0B',
+        'surface-container-low': '#131417',
+        'surface-container': '#1A1B1F',
+        'surface-container-high': '#23252A',
+        'surface-container-highest': '#2C2E34',
+        'on-surface': '#F4F4F5',
+        'on-surface-variant': '#A1A4AA',
+        'outline': '#52555C',
+        'outline-variant': '#2A2C32',
+        'error': '#E56B6B',
+        'on-error': '#101010',
+        'success': '#4EA37A',
+        'on-success': '#131313',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-5': '20px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+        'unit-12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'wordmark': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'wordmark': ['13px', { lineHeight: '18px', letterSpacing: '3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20; }</style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="relative min-h-[1024px] w-full overflow-hidden bg-surface-dim flex items-center justify-center p-unit-6" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Fondo del observatorio atenuado -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrAQgInoCKuR47wBCSsZLniKgM9tzfobU-eOQbyVpv7wHKcjzNXpNtlAboAnUGSActv2fHGUBlLI3YRZKnw-cZcyTMb2qx0ZOoEBpiHJFR0GHwNsPTC4xolZwAflk7f63AQVEV6-q8X2YWBtb6XKLQCQVX61Nz5fk3gJLgY49yPz_vHPWVaHEYtsIzOIJ9JxwxgnRkNV8bcx3M1iKewCFNdn78ueLozG-EcZtcccEjxf38douTLKj_RP5A" alt="Mapa del cielo de fondo" class="absolute inset-0 w-full h-full object-cover opacity-40 select-none pointer-events-none">
+    <div class="absolute inset-0 bg-surface-dim/75 backdrop-blur-sm"></div>
+
+    <!-- Modal de Catálogo Curado -->
+    <section role="dialog" aria-modal="true" aria-labelledby="catalog-title" class="relative z-10 w-full max-w-4xl rounded-lg bg-surface-container border border-outline-variant p-unit-6 flex flex-col gap-unit-6">
+      <header class="flex items-start justify-between gap-unit-4 border-b border-outline-variant pb-unit-4">
+        <div class="flex flex-col gap-unit-1">
+          <h1 id="catalog-title" class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Catálogo de objetos curados</h1>
+          <p class="text-body-md text-on-surface-variant" data-design-text-token="body-md">
+            Cinco regiones de referencia calibradas para inspección multiespectral inmediata.
+          </p>
+        </div>
+        <button type="button" aria-label="Cerrar catálogo" class="inline-flex items-center justify-center w-9 h-9 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">close</span>
+        </button>
+      </header>
+
+      <!-- Galería de 5 objetos curados -->
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-unit-4">
+        <!-- 1. Pilares de la Creación (M16) -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container-low border border-outline-variant p-unit-4 flex flex-col justify-between gap-unit-4">
+          <div class="flex flex-col gap-unit-3">
+            <div class="flex items-start justify-between gap-unit-2">
+              <div>
+                <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Pilares de la Creación (M16)</h2>
+                <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Nebulosa de emisión · Serpens</p>
+              </div>
+            </div>
+            <div class="flex items-baseline justify-between border-t border-outline-variant pt-unit-2">
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Distancia</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">6 500 años luz</span>
+            </div>
+            <div class="flex flex-wrap gap-unit-1">
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">H</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">O III</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">S II</span>
+            </div>
+          </div>
+          <footer class="pt-unit-2 border-t border-outline-variant flex justify-end">
+            <button type="button" class="w-full inline-flex items-center justify-center gap-unit-2 px-unit-3 py-unit-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">center_focus_strong</span>
+              <span data-design-text-token="label-md">Fijar objetivo</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- 2. SMACS 0723 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container-low border border-outline-variant p-unit-4 flex flex-col justify-between gap-unit-4">
+          <div class="flex flex-col gap-unit-3">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">SMACS 0723</h2>
+              <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Cúmulo de galaxias · Volans</p>
+            </div>
+            <div class="flex items-baseline justify-between border-t border-outline-variant pt-unit-2">
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Distancia</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">4 600 M años luz</span>
+            </div>
+            <div class="flex flex-wrap gap-unit-1">
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">H</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">O II</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">O III</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Ne III</span>
+            </div>
+          </div>
+          <footer class="pt-unit-2 border-t border-outline-variant flex justify-end">
+            <button type="button" class="w-full inline-flex items-center justify-center gap-unit-2 px-unit-3 py-unit-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">center_focus_strong</span>
+              <span data-design-text-token="label-md">Fijar objetivo</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- 3. Sombrero M104 -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container-low border border-outline-variant p-unit-4 flex flex-col justify-between gap-unit-4">
+          <div class="flex flex-col gap-unit-3">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sombrero (M104)</h2>
+              <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Galaxia espiral · Virgo</p>
+            </div>
+            <div class="flex items-baseline justify-between border-t border-outline-variant pt-unit-2">
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Distancia</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">29.3 M años luz</span>
+            </div>
+            <div class="flex flex-wrap gap-unit-1">
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">H</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Fe</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Mg</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Na</span>
+            </div>
+          </div>
+          <footer class="pt-unit-2 border-t border-outline-variant flex justify-end">
+            <button type="button" class="w-full inline-flex items-center justify-center gap-unit-2 px-unit-3 py-unit-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">center_focus_strong</span>
+              <span data-design-text-token="label-md">Fijar objetivo</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- 4. Carina -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container-low border border-outline-variant p-unit-4 flex flex-col justify-between gap-unit-4">
+          <div class="flex flex-col gap-unit-3">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Carina (NGC 3372)</h2>
+              <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Nebulosa difusa · Carina</p>
+            </div>
+            <div class="flex items-baseline justify-between border-t border-outline-variant pt-unit-2">
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Distancia</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">8 500 años luz</span>
+            </div>
+            <div class="flex flex-wrap gap-unit-1">
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">H</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">He</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">O III</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">S II</span>
+            </div>
+          </div>
+          <footer class="pt-unit-2 border-t border-outline-variant flex justify-end">
+            <button type="button" class="w-full inline-flex items-center justify-center gap-unit-2 px-unit-3 py-unit-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">center_focus_strong</span>
+              <span data-design-text-token="label-md">Fijar objetivo</span>
+            </button>
+          </footer>
+        </article>
+
+        <!-- 5. Sagitario A* -->
+        <article data-component-id="card-action" data-component-type="card" data-component-variant="action" class="rounded-md bg-surface-container-low border border-outline-variant p-unit-4 flex flex-col justify-between gap-unit-4">
+          <div class="flex flex-col gap-unit-3">
+            <div>
+              <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Sagitario A*</h2>
+              <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Núcleo galáctico · Sagitario</p>
+            </div>
+            <div class="flex items-baseline justify-between border-t border-outline-variant pt-unit-2">
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Distancia</span>
+              <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">26 670 años luz</span>
+            </div>
+            <div class="flex flex-wrap gap-unit-1">
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Fe Kα</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Si</span>
+              <span class="px-unit-2 py-unit-1 rounded-sm bg-surface-container-high border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">S</span>
+            </div>
+          </div>
+          <footer class="pt-unit-2 border-t border-outline-variant flex justify-end">
+            <button type="button" class="w-full inline-flex items-center justify-center gap-unit-2 px-unit-3 py-unit-2 rounded bg-primary text-on-primary font-label text-label-md hover:opacity-90">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">center_focus_strong</span>
+              <span data-design-text-token="label-md">Fijar objetivo</span>
+            </button>
+          </footer>
+        </article>
+      </div>
+    </section>
+  </main>
+
+
+</body></html>

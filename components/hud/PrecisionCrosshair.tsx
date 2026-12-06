@@ -2,6 +2,7 @@
 
 import { useSpace } from "@/context/SpaceContext";
 import { formatFov } from "@/lib/astronomy/coordinates";
+import { cn } from "@/lib/utils/cn";
 
 interface PrecisionCrosshairProps {
   visible?: boolean;
@@ -20,81 +21,64 @@ export default function PrecisionCrosshair(props: PrecisionCrosshairProps = {}) 
   if (!visible) return null;
 
   const fovInfo = formatFov(fov);
-
-  if (variant === "compact") {
-    return (
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none flex items-center justify-center select-none font-[family-name:var(--font-proto)] z-20"
-      >
-        <div className="relative w-40 h-40 sm:w-48 sm:h-48 flex items-center justify-center">
-          {/* Outer circle */}
-          <div className="absolute w-28 h-28 sm:w-36 sm:h-36 rounded-full border border-[#F1F0E1]/30" />
-
-          {/* Inner target circle */}
-          <div className="absolute w-10 h-10 sm:w-12 sm:h-12 rounded-full border border-[#F1F0E1]/50 flex items-center justify-center">
-            {/* Center square dot */}
-            <div className="w-1.5 h-1.5 bg-[#F1F0E1]" />
-          </div>
-
-          {/* Cross lines */}
-          <div className="absolute left-2 w-8 sm:w-10 h-px bg-[#F1F0E1]/40" />
-          <div className="absolute right-2 w-8 sm:w-10 h-px bg-[#F1F0E1]/40" />
-          <div className="absolute top-2 h-8 sm:h-10 w-px bg-[#F1F0E1]/40" />
-          <div className="absolute bottom-2 h-8 sm:h-10 w-px bg-[#F1F0E1]/40" />
-
-          {/* Bottom tag */}
-          <div className="absolute -bottom-7 px-2.5 sm:px-3 py-0.5 sm:py-1 bg-[#101015] border border-[#2B2B31] text-[8.5px] sm:text-[9.5px] uppercase tracking-[0.16em] text-[#F1F0E1]">
-            {label || "CENTRO DE CAPTURA"}
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const isCompact = variant === "compact";
 
   return (
     <div
       aria-hidden="true"
-      className="fixed inset-0 pointer-events-none z-20 flex items-center justify-center select-none font-[family-name:var(--font-proto)]"
+      className={cn(
+        "pointer-events-none z-20 flex select-none items-center justify-center",
+        isCompact ? "absolute inset-0" : "fixed inset-0"
+      )}
     >
-      <div className="relative w-60 h-60 xs:w-72 xs:h-72 sm:w-80 sm:h-80 flex items-center justify-center">
-        {/* Corner Visor Brackets [ ] */}
-        <div className="absolute top-0 left-0 w-3.5 h-3.5 sm:w-4 sm:h-4 border-t-2 border-l-2 border-[#F1F0E1]/70" />
-        <div className="absolute top-0 right-0 w-3.5 h-3.5 sm:w-4 sm:h-4 border-t-2 border-r-2 border-[#F1F0E1]/70" />
-        <div className="absolute bottom-0 left-0 w-3.5 h-3.5 sm:w-4 sm:h-4 border-b-2 border-l-2 border-[#F1F0E1]/70" />
-        <div className="absolute bottom-0 right-0 w-3.5 h-3.5 sm:w-4 sm:h-4 border-b-2 border-r-2 border-[#F1F0E1]/70" />
+      <div className="relative flex items-center justify-center">
+        <svg
+          viewBox="0 0 280 280"
+          fill="none"
+          className={cn(
+            "text-on-surface",
+            isCompact ? "h-[180px] w-[180px] sm:h-[200px] sm:w-[200px]" : "h-[200px] w-[200px] sm:h-[280px] sm:w-[280px]"
+          )}
+        >
+          <circle cx="140" cy="140" r="108" stroke="currentColor" strokeOpacity="0.45" strokeWidth="1" />
+          <circle cx="140" cy="140" r="24" stroke="currentColor" strokeOpacity="0.65" strokeWidth="1" />
+          <line x1="140" y1="16" x2="140" y2="42" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1" />
+          <line x1="140" y1="238" x2="140" y2="264" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1" />
+          <line x1="16" y1="140" x2="42" y2="140" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1" />
+          <line x1="238" y1="140" x2="264" y2="140" stroke="currentColor" strokeOpacity="0.6" strokeWidth="1" />
+          <line x1="133" y1="140" x2="147" y2="140" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1" />
+          <line x1="140" y1="133" x2="140" y2="147" stroke="currentColor" strokeOpacity="0.85" strokeWidth="1" />
+          <text
+            x="140"
+            y="12"
+            textAnchor="middle"
+            fill="currentColor"
+            fillOpacity="0.75"
+            fontFamily="var(--font-mono)"
+            fontSize="11"
+          >
+            N
+          </text>
+          <text
+            x="10"
+            y="144"
+            textAnchor="middle"
+            fill="currentColor"
+            fillOpacity="0.75"
+            fontFamily="var(--font-mono)"
+            fontSize="11"
+          >
+            E
+          </text>
+        </svg>
 
-        {/* Outer Circular Reticle Ring */}
-        <div className="absolute w-44 h-44 xs:w-56 xs:h-56 rounded-full border border-[#F1F0E1]/35" />
-
-        {/* Inner Precision Target Ring */}
-        <div className="absolute w-14 h-14 sm:w-16 sm:h-16 rounded-full border border-[#F1F0E1]/55 flex items-center justify-center">
-          {/* Center Square Dot */}
-          <div className="w-1.5 h-1.5 bg-[#F1F0E1]" />
-        </div>
-
-        {/* Horizontal Crosshair lines */}
-        <div className="absolute left-4 sm:left-6 w-10 sm:w-14 h-px bg-[#F1F0E1]/45" />
-        <div className="absolute right-4 sm:right-6 w-10 sm:w-14 h-px bg-[#F1F0E1]/45" />
-
-        {/* Vertical Crosshair lines */}
-        <div className="absolute top-4 sm:top-6 h-10 sm:h-14 w-px bg-[#F1F0E1]/45" />
-        <div className="absolute bottom-4 sm:bottom-6 h-10 sm:h-14 w-px bg-[#F1F0E1]/45" />
-
-        {/* Directional orientation markers */}
-        <span className="absolute top-2 text-[9px] sm:text-[10px] font-bold text-[#F1F0E1] tracking-widest">
-          N
-        </span>
-        <span className="absolute left-2 text-[9px] sm:text-[10px] font-bold text-[#F1F0E1] tracking-widest">
-          E
-        </span>
-
-        {/* Bottom Tag */}
         <div
           suppressHydrationWarning
-          className="absolute -bottom-8 px-2.5 sm:px-3 py-1 bg-[#101015] border border-[#2B2B31] text-[9px] sm:text-[10px] uppercase tracking-[0.16em] text-[#F1F0E1] tabular-nums"
+          className="absolute top-full mt-unit-2 rounded-sm border border-outline-variant bg-surface-container/85 px-unit-2 py-unit-1 backdrop-blur-md"
         >
-          {label || `RETÍCULA Ø ${fovInfo.rawText}`}
+          <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+            {label || `Ø ${fovInfo.rawText}`}
+          </span>
         </div>
       </div>
     </div>

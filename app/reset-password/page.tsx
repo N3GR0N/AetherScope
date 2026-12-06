@@ -5,18 +5,22 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { getSupabaseClient } from "@/lib/supabase/client";
 import { validatePasswordSecurity, validateEmailSecurity } from "@/lib/auth/supabaseAuthService";
+import { Logo, Wordmark } from "@/components/brand/Logo";
+import { Card } from "@/components/ui/Card";
+import { Button } from "@/components/ui/Button";
+import { Input } from "@/components/ui/Input";
+import { cn } from "@/lib/utils/cn";
 import {
-  KeyRound,
   ShieldCheck,
   CheckCircle2,
   AlertCircle,
   ArrowLeft,
   Lock,
-  Check,
   Loader2,
   User,
   Mail,
   Send,
+  Circle,
 } from "lucide-react";
 
 function ResetPasswordContent() {
@@ -230,7 +234,7 @@ function ResetPasswordContent() {
     } catch (err) {
       let msg = err instanceof Error ? err.message : "Error al enviar correo de recuperación.";
       if (msg.toLowerCase().includes("rate limit") || msg.toLowerCase().includes("rate_limit")) {
-        msg = "Límite de envíos alcanzado en el servidor de correo (protección anti-spam de Supabase). Por favor, aguarda unos minutos antes de solicitar otro email.";
+        msg = "Límite de envíos alcanzado en el servidor de correo. Aguarda unos minutos antes de solicitar otro.";
       }
       setStatusMessage({ type: "error", text: msg });
     } finally {
@@ -238,334 +242,255 @@ function ResetPasswordContent() {
     }
   };
 
+  const statusAlert = statusMessage ? (
+    <div
+      role={statusMessage.type === "error" ? "alert" : "status"}
+      className={cn(
+        "flex items-start gap-unit-2 rounded-control border p-unit-3 text-body-sm text-on-surface",
+        statusMessage.type === "success"
+          ? "border-success/40 bg-success/10"
+          : "border-error/40 bg-error/10"
+      )}
+    >
+      {statusMessage.type === "success" ? (
+        <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-success" aria-hidden="true" />
+      ) : (
+        <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+      )}
+      <span>{statusMessage.text}</span>
+    </div>
+  ) : null;
+
+  const requirementRow = (met: boolean, label: string, fullWidth = false) => (
+    <li
+      className={cn(
+        "flex items-center gap-unit-2 text-body-sm",
+        fullWidth && "sm:col-span-2",
+        met ? "text-success" : "text-on-surface-variant"
+      )}
+    >
+      {met ? (
+        <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+      ) : (
+        <Circle className="h-4 w-4 shrink-0" aria-hidden="true" />
+      )}
+      {label}
+    </li>
+  );
+
   return (
-    <div className="min-h-screen w-screen bg-[#101015] text-[#F1F0E1] flex flex-col font-[family-name:var(--font-proto)] select-none">
-      {/* Top Header */}
-      <header className="h-14 bg-[#17171C] border-b border-[#2B2B31] px-4 sm:px-6 flex items-center justify-between z-20 shrink-0">
-        <div className="flex items-center gap-3">
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img src="/favicon.ico" alt="AetherScope" className="w-5 h-5 object-contain" />
-          <span className="text-xs uppercase tracking-[0.18em] text-[#F1F0E1] font-semibold">
-            AETHERSCOPE <span className="text-[#9A9A92]">{"//"}</span> SEGURIDAD DE ACCESO
-          </span>
-        </div>
+    <div className="flex min-h-screen w-full flex-col bg-surface text-on-surface">
+      <header className="flex h-14 shrink-0 items-center justify-between gap-unit-3 border-b border-outline-variant px-unit-4 sm:px-unit-6">
+        <Link href="/" className="inline-flex items-center gap-unit-2" aria-label="AetherScope">
+          <Logo size={20} />
+          <Wordmark />
+        </Link>
 
         <Link
           href="/"
-          className="px-3 py-1.5 border border-[#3A3A42] hover:border-[#506385] bg-transparent hover:bg-[#1A1A1F] text-[#F1F0E1] text-[11px] uppercase tracking-wider flex items-center gap-1.5 transition-colors cursor-pointer"
+          className="inline-flex h-9 max-sm:h-11 items-center gap-unit-2 rounded-control border border-outline-variant px-unit-3 font-label text-label-md text-on-surface transition-colors duration-150 ease-out hover:bg-surface-container-high"
         >
-          <ArrowLeft className="w-3.5 h-3.5 text-[#506385]" />
-          <span>IR AL MAPA</span>
+          <ArrowLeft className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+          Ir al mapa
         </Link>
       </header>
 
-      {/* Main Content Area */}
-      <main className="flex-1 flex items-center justify-center p-4">
-        <div className="w-full max-w-md bg-[#17171C] border border-[#2B2B31] p-6 shadow-2xl space-y-5">
-          {/* Header Title */}
-          <div className="flex items-center justify-between pb-3 border-b border-[#2B2B31]">
-            <div className="flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-[#506385]" />
-              <span className="text-xs font-semibold uppercase tracking-[0.16em] text-[#F1F0E1]">
-                {viewMode === "enter-new-password"
-                  ? "ESTABLECER NUEVA CONTRASEÑA"
-                  : "RECUPERACIÓN DE CONTRASEÑA"}
-              </span>
-            </div>
-            <span className="text-[9.5px] uppercase font-mono text-[#9A9A92]">J2000-AUTH</span>
+      <main className="flex flex-1 items-center justify-center p-unit-4">
+        <Card tone="container" className="flex w-full max-w-md flex-col gap-unit-5 p-unit-5 sm:p-unit-6">
+          {/* Encabezado de la tarjeta */}
+          <div className="flex items-center gap-unit-2 border-b border-outline-variant pb-unit-3">
+            <Lock className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+            <span className="font-mono text-mono-sm text-on-surface-variant">
+              {viewMode === "enter-new-password" ? "Nueva clave de acceso" : "Recuperación de acceso"}
+            </span>
           </div>
 
           {/* 1. Verificando */}
           {viewMode === "verifying" && (
-            <div className="py-8 flex flex-col items-center justify-center gap-3 text-center">
-              <div className="w-8 h-8 border-2 border-[#506385] border-t-transparent rounded-full animate-spin" />
-              <div className="space-y-1">
-                <p className="text-xs uppercase tracking-wider text-[#F1F0E1] font-semibold">
-                  VERIFICANDO ENLACE DE RECUPERACIÓN...
+            <div className="flex flex-col items-center justify-center gap-unit-3 py-unit-8 text-center">
+              <Loader2 className="h-6 w-6 animate-spin text-on-surface-variant" aria-hidden="true" />
+              <div className="flex flex-col gap-unit-1">
+                <p className="font-label text-label-md text-on-surface">
+                  Verificando enlace de recuperación…
                 </p>
-                <p className="text-[10px] text-[#9A9A92]">
-                  Validando el token criptográfico con el centro de autenticación.
+                <p className="text-body-sm text-on-surface-variant">
+                  Validando el token con el centro de autenticación.
                 </p>
               </div>
             </div>
           )}
 
-          {/* 2. Formulario: Establecer Nueva Contraseña (con token autenticado) */}
+          {/* 2. Formulario: Establecer nueva contraseña */}
           {viewMode === "enter-new-password" && !passwordUpdated && (
-            <form onSubmit={handleUpdatePassword} className="space-y-4">
-              <div className="p-3 bg-[#101015] border border-[#506385] text-xs text-[#F1F0E1] flex items-start gap-2.5">
-                <ShieldCheck className="w-4 h-4 text-[#506385] shrink-0 mt-0.5" />
-                <div className="space-y-0.5">
-                  <span className="font-semibold uppercase tracking-wider text-[10px] text-[#506385] block">
-                    ENLACE AUTENTICADO
-                  </span>
-                  <span className="text-[11px] text-[#9A9A92] font-sans normal-case">
+            <form onSubmit={handleUpdatePassword} className="flex flex-col gap-unit-4">
+              <div className="flex items-start gap-unit-2 rounded-control border border-outline-variant bg-surface-container-low p-unit-3">
+                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
+                <div className="flex flex-col gap-unit-1">
+                  <span className="font-label text-label-md text-on-surface">Enlace autenticado</span>
+                  <span className="text-body-sm text-on-surface-variant">
                     {userEmail ? (
-                      <>Estableciendo nueva credencial para el operador <strong className="text-[#F1F0E1]">{userEmail}</strong>.</>
+                      <>
+                        Estableciendo nueva credencial para{" "}
+                        <span className="font-mono text-mono-sm text-on-surface">{userEmail}</span>.
+                      </>
                     ) : (
-                      "Ingresa tu nueva contraseña para actualizar tu cuenta de forma segura."
+                      "Ingresa tu nueva contraseña para actualizar tu cuenta."
                     )}
                   </span>
                 </div>
               </div>
 
-              {/* Input Nueva Contraseña */}
-              <div className="space-y-1">
-                <label className="text-[10px] uppercase tracking-wider text-[#9A9A92] flex items-center gap-1.5">
-                  <Lock className="w-3 h-3 text-[#506385]" />
-                  <span>NUEVA CONTRASEÑA</span>
-                </label>
-                <input
-                  type="password"
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="Mínimo 6 caracteres, 1 mayúscula"
-                  maxLength={128}
-                  disabled={isSubmitting}
-                  className="w-full bg-[#101015] border border-[#2B2B31] focus:border-[#506385] px-3 py-2.5 text-xs text-[#F1F0E1] outline-none font-mono"
-                  required
-                />
-              </div>
+              <Input
+                type="password"
+                label="Nueva contraseña"
+                icon={<Lock className="h-4 w-4" />}
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="Mínimo 6 caracteres, 1 mayúscula"
+                maxLength={128}
+                autoComplete="new-password"
+                disabled={isSubmitting}
+                required
+              />
 
-              {/* Input Confirmar Contraseña */}
-              <div className="space-y-1">
-                <label className="text-[10px] uppercase tracking-wider text-[#9A9A92] flex items-center gap-1.5">
-                  <Lock className="w-3 h-3 text-[#506385]" />
-                  <span>CONFIRMAR NUEVA CONTRASEÑA</span>
-                </label>
-                <input
-                  type="password"
-                  value={confirmPassword}
-                  onChange={(e) => setConfirmPassword(e.target.value)}
-                  placeholder="Repite la contraseña exactamente"
-                  maxLength={128}
-                  disabled={isSubmitting}
-                  className="w-full bg-[#101015] border border-[#2B2B31] focus:border-[#506385] px-3 py-2.5 text-xs text-[#F1F0E1] outline-none font-mono"
-                  required
-                />
-              </div>
+              <Input
+                type="password"
+                label="Confirmar nueva contraseña"
+                icon={<Lock className="h-4 w-4" />}
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="Repite la contraseña exactamente"
+                maxLength={128}
+                autoComplete="new-password"
+                disabled={isSubmitting}
+                required
+              />
 
-              {/* Reglas de contraseña */}
-              <div className="p-3 bg-[#101015] border border-[#2B2B31] space-y-1.5">
-                <span className="text-[9px] uppercase tracking-wider text-[#9A9A92] block">
-                  REQUISITOS DE SEGURIDAD:
-                </span>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[10px]">
-                  <div
-                    className={`flex items-center gap-1.5 transition-colors ${
-                      hasMinLength ? "text-[#86EFAC]" : "text-[#9A9A92]"
-                    }`}
-                  >
-                    <div
-                      className={`w-3 h-3 rounded-full flex items-center justify-center border text-[8px] ${
-                        hasMinLength
-                          ? "bg-[#166534] border-[#22C55E]"
-                          : "border-[#4A4A52] bg-transparent"
-                      }`}
-                    >
-                      {hasMinLength && <Check className="w-2 h-2" strokeWidth={3} />}
-                    </div>
-                    <span>Mín. 6 caracteres</span>
-                  </div>
-
-                  <div
-                    className={`flex items-center gap-1.5 transition-colors ${
-                      hasUppercase ? "text-[#86EFAC]" : "text-[#9A9A92]"
-                    }`}
-                  >
-                    <div
-                      className={`w-3 h-3 rounded-full flex items-center justify-center border text-[8px] ${
-                        hasUppercase
-                          ? "bg-[#166534] border-[#22C55E]"
-                          : "border-[#4A4A52] bg-transparent"
-                      }`}
-                    >
-                      {hasUppercase && <Check className="w-2 h-2" strokeWidth={3} />}
-                    </div>
-                    <span>1 mayúscula (A-Z)</span>
-                  </div>
-
-                  <div
-                    className={`col-span-1 sm:col-span-2 flex items-center gap-1.5 transition-colors ${
-                      passwordsMatch ? "text-[#86EFAC]" : "text-[#9A9A92]"
-                    }`}
-                  >
-                    <div
-                      className={`w-3 h-3 rounded-full flex items-center justify-center border text-[8px] ${
-                        passwordsMatch
-                          ? "bg-[#166534] border-[#22C55E]"
-                          : "border-[#4A4A52] bg-transparent"
-                      }`}
-                    >
-                      {passwordsMatch && <Check className="w-2 h-2" strokeWidth={3} />}
-                    </div>
-                    <span>Las contraseñas coinciden</span>
-                  </div>
-                </div>
-              </div>
-
-              {/* Mensaje de error al enviar */}
-              {statusMessage && (
-                <div
-                  className={`p-3 border text-[11px] flex items-start gap-2 ${
-                    statusMessage.type === "success"
-                      ? "bg-[#101015] border-[#506385] text-[#F1F0E1]"
-                      : "bg-[#251515] border-[#5C2B2B] text-[#F1F0E1]"
-                  }`}
-                >
-                  {statusMessage.type === "success" ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#506385] shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" />
-                  )}
-                  <span>{statusMessage.text}</span>
-                </div>
-              )}
-
-              {/* Botón de envío */}
-              <button
-                type="submit"
-                disabled={!isFormValid || isSubmitting}
-                className="w-full py-2.5 px-4 bg-[#506385] hover:bg-[#5E749C] disabled:bg-[#1A1A1F] disabled:text-[#9A9A92] text-[#F1F0E1] text-xs uppercase tracking-[0.14em] font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer border border-[#506385] disabled:border-[#2B2B31] disabled:cursor-not-allowed"
+              <ul
+                aria-label="Requisitos de contraseña"
+                className="grid grid-cols-1 gap-unit-2 rounded-control border border-outline-variant bg-surface-container-low p-unit-3 sm:grid-cols-2"
               >
-                {isSubmitting ? (
-                  <>
-                    <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                    <span>GUARDANDO CONTRASEÑA...</span>
-                  </>
-                ) : (
-                  <>
-                    <Lock className="w-3.5 h-3.5" />
-                    <span>GUARDAR NUEVA CONTRASEÑA</span>
-                  </>
-                )}
-              </button>
+                {requirementRow(hasMinLength, "Mínimo 6 caracteres")}
+                {requirementRow(hasUppercase, "Al menos una mayúscula (A-Z)")}
+                {requirementRow(passwordsMatch, "Las contraseñas coinciden", true)}
+              </ul>
+
+              {statusAlert}
+
+              <Button
+                type="submit"
+                variant="primary"
+                size="lg"
+                disabled={!isFormValid || isSubmitting}
+                isLoading={isSubmitting}
+                className="w-full"
+              >
+                {isSubmitting ? "Guardando contraseña…" : "Guardar nueva contraseña"}
+              </Button>
             </form>
           )}
 
-          {/* 3. Pantalla de Éxito al actualizar */}
+          {/* 3. Éxito al actualizar */}
           {viewMode === "enter-new-password" && passwordUpdated && (
-            <div className="py-6 text-center space-y-4 animate-in fade-in duration-200">
-              <div className="w-12 h-12 rounded-full bg-[#162D20] border border-[#22C55E] mx-auto flex items-center justify-center text-[#86EFAC]">
-                <CheckCircle2 className="w-6 h-6" />
+            <div className="flex flex-col items-center gap-unit-4 py-unit-6 text-center">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-success/40 bg-success/10 text-success">
+                <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
               </div>
 
-              <div className="space-y-1">
-                <p className="text-xs uppercase tracking-wider text-[#86EFAC] font-semibold">
-                  CONTRASEÑA ACTUALIZADA CON ÉXITO
+              <div className="flex flex-col gap-unit-1">
+                <p className="font-headline text-headline-md text-on-surface">
+                  Contraseña actualizada
                 </p>
-                <p className="text-[11px] text-[#9A9A92] max-w-xs mx-auto font-sans normal-case">
-                  Tus nuevas credenciales han sido guardadas. Redirigiendo a tu perfil de operador...
+                <p className="max-w-xs text-body-sm text-on-surface-variant">
+                  Tus nuevas credenciales fueron guardadas. Redirigiendo a tu perfil de operador…
                 </p>
               </div>
 
-              <div className="pt-2">
-                <Link
-                  href="/profile"
-                  className="inline-flex items-center gap-2 py-2 px-4 bg-[#506385] hover:bg-[#5E749C] text-[#F1F0E1] text-xs uppercase tracking-wider font-semibold transition-colors border border-[#506385]"
-                >
-                  <User className="w-3.5 h-3.5" />
-                  <span>IR A MI PERFIL AHORA</span>
-                </Link>
-              </div>
+              <Link
+                href="/profile"
+                className="inline-flex h-9 max-sm:h-11 items-center gap-unit-2 rounded-control border border-primary bg-primary px-unit-4 font-label text-label-md text-on-primary transition-opacity duration-150 ease-out hover:opacity-90"
+              >
+                <User className="h-4 w-4" aria-hidden="true" />
+                Ir a mi perfil
+              </Link>
             </div>
           )}
 
-          {/* 4. Formulario: Solicitar Enlace (si entró sin token o token expiró) */}
+          {/* 4. Formulario: Solicitar enlace */}
           {viewMode === "request-reset-email" && (
-            <div className="space-y-4">
-              <p className="text-[11px] text-[#9A9A92] leading-relaxed">
-                Ingresa el correo electrónico asociado a tu cuenta de operador. Te enviaremos un enlace
-                cifrado para definir tu nueva contraseña.
+            <div className="flex flex-col gap-unit-4">
+              <p className="text-body-sm text-on-surface-variant">
+                Ingresa el correo electrónico asociado a tu cuenta de operador. Te enviaremos un
+                enlace cifrado para definir tu nueva contraseña.
               </p>
 
-              {statusMessage && (
-                <div
-                  className={`p-3 border text-[11px] flex items-start gap-2 ${
-                    statusMessage.type === "success"
-                      ? "bg-[#101015] border-[#506385] text-[#F1F0E1]"
-                      : "bg-[#251515] border-[#5C2B2B] text-[#F1F0E1]"
-                  }`}
-                >
-                  {statusMessage.type === "success" ? (
-                    <CheckCircle2 className="w-4 h-4 text-[#506385] shrink-0 mt-0.5" />
-                  ) : (
-                    <AlertCircle className="w-4 h-4 text-[#EF4444] shrink-0 mt-0.5" />
-                  )}
-                  <span>{statusMessage.text}</span>
-                </div>
-              )}
+              {statusAlert}
 
               {!emailSent ? (
-                <form onSubmit={handleSendResetEmail} className="space-y-4">
-                  <div className="space-y-1">
-                    <label className="text-[10px] uppercase tracking-wider text-[#9A9A92] flex items-center gap-1.5">
-                      <Mail className="w-3 h-3 text-[#506385]" />
-                      <span>CORREO ELECTRÓNICO</span>
-                    </label>
-                    <input
-                      type="email"
-                      value={requestEmail}
-                      onChange={(e) => setRequestEmail(e.target.value)}
-                      placeholder="operador@aetherscope.org"
-                      maxLength={254}
-                      disabled={isSendingEmail}
-                      className="w-full bg-[#101015] border border-[#2B2B31] focus:border-[#506385] px-3 py-2.5 text-xs text-[#F1F0E1] outline-none font-mono"
-                      required
-                    />
-                  </div>
+                <form onSubmit={handleSendResetEmail} className="flex flex-col gap-unit-4">
+                  <Input
+                    type="email"
+                    label="Correo electrónico"
+                    icon={<Mail className="h-4 w-4" />}
+                    value={requestEmail}
+                    onChange={(e) => setRequestEmail(e.target.value)}
+                    placeholder="nombre@dominio.org"
+                    maxLength={254}
+                    autoComplete="email"
+                    disabled={isSendingEmail}
+                    required
+                  />
 
-                  <button
+                  <Button
                     type="submit"
+                    variant="primary"
+                    size="lg"
                     disabled={isSendingEmail || !requestEmail.trim()}
-                    className="w-full py-2.5 px-4 bg-[#506385] hover:bg-[#5E749C] disabled:bg-[#1A1A1F] disabled:text-[#9A9A92] text-[#F1F0E1] text-xs uppercase tracking-[0.14em] font-semibold transition-colors flex items-center justify-center gap-2 cursor-pointer border border-[#506385] disabled:border-[#2B2B31]"
+                    isLoading={isSendingEmail}
+                    className="w-full"
                   >
                     {isSendingEmail ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                        <span>ENVIANDO ENLACE...</span>
-                      </>
+                      "Enviando enlace…"
                     ) : (
                       <>
-                        <Send className="w-3.5 h-3.5" />
-                        <span>ENVIAR ENLACE DE RECUPERACIÓN</span>
+                        <Send className="h-4 w-4" aria-hidden="true" />
+                        Enviar enlace de recuperación
                       </>
                     )}
-                  </button>
+                  </Button>
                 </form>
               ) : (
-                <div className="pt-2 flex flex-col gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEmailSent(false);
-                      setRequestEmail("");
-                    }}
-                    className="text-[10.5px] uppercase tracking-wider text-[#9A9A92] hover:text-[#F1F0E1] underline text-center cursor-pointer"
-                  >
-                    ¿Enviar a otro correo?
-                  </button>
-                </div>
+                <Button
+                  type="button"
+                  variant="secondary"
+                  onClick={() => {
+                    setEmailSent(false);
+                    setRequestEmail("");
+                  }}
+                  className="w-full"
+                >
+                  Enviar a otro correo
+                </Button>
               )}
 
-              <div className="pt-2 border-t border-[#2B2B31] flex items-center justify-between text-[10px]">
+              <div className="flex items-center justify-between gap-unit-3 border-t border-outline-variant pt-unit-3 text-body-sm">
                 <Link
                   href="/profile"
-                  className="text-[#9A9A92] hover:text-[#F1F0E1] uppercase tracking-wider flex items-center gap-1"
+                  className="inline-flex items-center gap-unit-1 text-on-surface-variant transition-colors duration-150 ease-out hover:text-on-surface"
                 >
-                  <ArrowLeft className="w-3 h-3" />
-                  <span>VOLVER A MI PERFIL</span>
+                  <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+                  Volver a mi perfil
                 </Link>
                 <Link
                   href="/"
-                  className="text-[#9A9A92] hover:text-[#F1F0E1] uppercase tracking-wider"
+                  className="text-on-surface-variant transition-colors duration-150 ease-out hover:text-on-surface"
                 >
-                  VOLVER AL MAPA
+                  Volver al mapa
                 </Link>
               </div>
             </div>
           )}
-        </div>
+        </Card>
       </main>
     </div>
   );
@@ -575,10 +500,10 @@ export default function ResetPasswordPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen w-screen bg-[#101015] flex flex-col items-center justify-center text-[#F1F0E1] space-y-3 font-[family-name:var(--font-proto)]">
-          <div className="w-8 h-8 border-2 border-[#506385] border-t-transparent rounded-full animate-spin" />
-          <span className="text-xs uppercase tracking-widest text-[#9A9A92]">
-            INICIANDO PROTOCOLO DE RECUPERACIÓN...
+        <div className="flex min-h-screen w-full flex-col items-center justify-center gap-unit-3 bg-surface text-on-surface">
+          <Loader2 className="h-6 w-6 animate-spin text-on-surface-variant" aria-hidden="true" />
+          <span className="font-mono text-mono-sm text-on-surface-variant">
+            Iniciando protocolo de recuperación…
           </span>
         </div>
       }

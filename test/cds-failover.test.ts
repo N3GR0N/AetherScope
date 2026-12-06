@@ -34,6 +34,10 @@ import {
   _resetHipsInterceptorForTests,
 } from '@/components/space-canvas/SpaceCanvas.client';
 import type { Capture } from '@/lib/astronomy/footprint';
+import React from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import CdsCheckingCard from '@/components/hud/CdsCheckingCard';
+import CdsDownCard from '@/components/hud/CdsDownCard';
 
 describe('Resiliencia y Failover ante Degradación de CDS Estrasburgo', () => {
   const originalFetch = global.fetch;
@@ -640,13 +644,10 @@ describe('Resiliencia y Failover ante Degradación de CDS Estrasburgo', () => {
     });
 
     it('NEXT_PUBLIC_FORCE_CDS_OK=1 fuerza estado ok solo en entornos que no son production', async () => {
-      const originalEnv = process.env.NODE_ENV;
-      const originalForced = process.env.NEXT_PUBLIC_FORCE_CDS_OK;
-
       try {
         // En entorno de testing / desarrollo con flag activada
-        process.env.NODE_ENV = 'development';
-        process.env.NEXT_PUBLIC_FORCE_CDS_OK = '1';
+        vi.stubEnv('NODE_ENV', 'development');
+        vi.stubEnv('NEXT_PUBLIC_FORCE_CDS_OK', '1');
         expect(isCdsForcedOkInDev()).toBe(true);
 
         _resetRecoveryManagerForTests();
@@ -661,16 +662,11 @@ describe('Resiliencia y Failover ante Degradación de CDS Estrasburgo', () => {
         expect(response.headers.get('X-Dev-Forced')).toBe('1');
 
         // En producción la variable de entorno es estrictamente ignorada
-        process.env.NODE_ENV = 'production';
-        process.env.NEXT_PUBLIC_FORCE_CDS_OK = '1';
+        vi.stubEnv('NODE_ENV', 'production');
+        vi.stubEnv('NEXT_PUBLIC_FORCE_CDS_OK', '1');
         expect(isCdsForcedOkInDev()).toBe(false);
       } finally {
-        process.env.NODE_ENV = originalEnv;
-        if (originalForced !== undefined) {
-          process.env.NEXT_PUBLIC_FORCE_CDS_OK = originalForced;
-        } else {
-          delete process.env.NEXT_PUBLIC_FORCE_CDS_OK;
-        }
+        vi.unstubAllEnvs();
       }
     });
 
@@ -836,6 +832,67 @@ describe('Resiliencia y Failover ante Degradación de CDS Estrasburgo', () => {
       cleanup2();
       expect(_getHipsInterceptorStateForTests().isRegistered).toBe(false);
       expect(_getHipsInterceptorStateForTests().activeMountCount).toBe(0);
+    });
+  });
+
+  // ─────────────────────────────────────────────────────────────────────────────
+  // 7. Pantalla de Carga Táctica ante cdsState === "checking" (CdsCheckingCard)
+  // ─────────────────────────────────────────────────────────────────────────────
+  describe('Pantalla de Carga Táctica (CdsCheckingCard)', () => {
+    it('renderiza con role="status", aria-live="polite" y el estilo del sistema de diseño', () => {
+      const html = renderToStaticMarkup(React.createElement(CdsCheckingCard, { delayMs: 0 }));
+      expect(html).toContain('role="status"');
+      expect(html).toContain('aria-live="polite"');
+      expect(html).toContain('Estableciendo enlace');
+      expect(html).toContain('Comprobando disponibilidad del Centro de Datos de Estrasburgo');
+      expect(html).toContain('cds-scan-bar');
+      expect(html).toContain('rounded-card');
+      expect(html).toContain('bg-surface-container-low');
+    });
+
+    it('anti-parpadeo: con delay de 400ms no renderiza nada inmediatamente (returns null)', () => {
+      const html = renderToStaticMarkup(React.createElement(CdsCheckingCard, { delayMs: 400 }));
+      expect(html).toBe('');
+    });
+
+    it('en checking: se renderiza el cartel de carga y no se monta el visor; en down y ok, no', () => {
+      // Simulación de la lógica de renderizado central de Home y /analyze
+      const renderCentralArea = (state: "checking" | "down" | "ok") => {
+        if (state === "down") {
+          return renderToStaticMarkup(React.createElement(CdsDownCard, { lastCheckedTime: "12:00:00" }));
+        }
+        if (state === "ok") {
+          return renderToStaticMarkup(React.createElement("div", { "data-testid": "space-canvas-mounted" }, "SPACE_CANVAS"));
+        }
+        return renderToStaticMarkup(React.createElement(CdsCheckingCard, { delayMs: 0 }));
+      };
+
+      // 1. Estado checking: cartel de carga presente, sin visor ni cartel de caído
+      const checkingHtml = renderCentralArea("checking");
+      expect(checkingHtml).toContain('Estableciendo enlace');
+      expect(checkingHtml).toContain('role="status"');
+      expect(checkingHtml).not.toContain('space-canvas-mounted');
+      expect(checkingHtml).not.toContain('Servicios CDS fuera de línea');
+
+      // 2. Estado down: cartel de fuera de línea presente, sin cartel de carga ni visor
+      const downHtml = renderCentralArea("down");
+      expect(downHtml).toContain('Servicios CDS fuera de línea');
+      expect(downHtml).toContain('role="alert"');
+      expect(downHtml).not.toContain('Estableciendo enlace');
+      expect(downHtml).not.toContain('space-canvas-mounted');
+
+      // 3. Estado ok: visor montado, sin ningún cartel
+      const okHtml = renderCentralArea("ok");
+      expect(okHtml).toContain('space-canvas-mounted');
+      expect(okHtml).not.toContain('Estableciendo enlace');
+      expect(okHtml).not.toContain('Servicios CDS fuera de línea');
+    });
+
+    it('CdsDownCard y CdsCheckingCard usan la entrada animada del sistema (surface-enter)', () => {
+      const checkingHtml = renderToStaticMarkup(React.createElement(CdsCheckingCard, { delayMs: 0 }));
+      const downHtml = renderToStaticMarkup(React.createElement(CdsDownCard));
+      expect(checkingHtml).toContain('surface-enter');
+      expect(downHtml).toContain('surface-enter');
     });
   });
 });

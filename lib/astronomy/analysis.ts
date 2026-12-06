@@ -8,7 +8,6 @@ export interface SpectralFilterOption {
   shortLabel: string;
   band: "optical" | "infrared" | "xray" | "stellar";
   wavelength: string;
-  colorHex: string;
   hipsUrl: string;
   description: string;
 }
@@ -20,7 +19,6 @@ export const LABORATORY_SPECTRAL_FILTERS: SpectralFilterOption[] = [
     shortLabel: "ÓPTICO DSS2",
     band: "optical",
     wavelength: "400 - 750 nm",
-    colorHex: "#38bdf8",
     hipsUrl: "https://alasky.cds.unistra.fr/DSS/DSSColor",
     description: "Fotometría de continuo en el espectro visible capturada por telescopios terrestres Schmidt.",
   },
@@ -30,7 +28,6 @@ export const LABORATORY_SPECTRAL_FILTERS: SpectralFilterOption[] = [
     shortLabel: "JWST NIRCAM",
     band: "infrared",
     wavelength: "0.6 - 5.0 µm",
-    colorHex: "#f59e0b",
     hipsUrl: "https://skies.esac.esa.int/JWST/NIRCam_Imaging/",
     description: "Penetra el polvo cósmico opaco y revela protoestrellas, discos circumestelares y galaxias primordiales.",
   },
@@ -40,7 +37,6 @@ export const LABORATORY_SPECTRAL_FILTERS: SpectralFilterOption[] = [
     shortLabel: "ALLWISE TÉRMICO",
     band: "infrared",
     wavelength: "3.4 - 22 µm (W1-W4)",
-    colorHex: "#f97316",
     hipsUrl: "https://alasky.cds.unistra.fr/AllWISE/RGB-W4-W2-W1",
     description: "Mapeo pancósmico térmico sensible a polvo interestelar caliente, enanas marrones y núcleos activos.",
   },
@@ -50,7 +46,6 @@ export const LABORATORY_SPECTRAL_FILTERS: SpectralFilterOption[] = [
     shortLabel: "CHANDRA RAYOS X",
     band: "xray",
     wavelength: "0.1 - 10 keV (0.12 - 12 nm)",
-    colorHex: "#a855f7",
     hipsUrl: "https://cdaftp.cfa.harvard.edu/cxc-hips",
     description: "Detecta fenómenos de alta energía: plasmas a millones de grados, acreción relativista y remanentes.",
   },
@@ -60,7 +55,6 @@ export const LABORATORY_SPECTRAL_FILTERS: SpectralFilterOption[] = [
     shortLabel: "GAIA DR3",
     band: "stellar",
     wavelength: "Astrometría Óptica Banda G",
-    colorHex: "#10b981",
     hipsUrl: "https://alasky.cds.unistra.fr/ancillary/GaiaDR3/color-Rp-G-Bp-flux-map",
     description: "Cartografía astrométrica y cinemática de precisión de más de 1.800 millones de estrellas.",
   },
@@ -81,8 +75,6 @@ export function spectralFilterToSurvey(filter: SpectralFilterOption): SpectralSu
     wavelengthBand: filter.wavelength,
     spectralRange: filter.wavelength,
     frequency: filter.band === "xray" ? "Alta Energía" : "Óptico / Infrarrojo",
-    accentColor: filter.colorHex,
-    tagColor: "text-white",
     description: filter.description,
     astrophysicalFocus: "Relevamiento astrofísico multiespectral",
     keyEmissions: [],
