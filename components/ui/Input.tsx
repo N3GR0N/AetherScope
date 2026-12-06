@@ -43,7 +43,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
             "w-full rounded-control border bg-surface-container-low px-unit-3 py-unit-2 text-body-md text-on-surface",
             "placeholder:text-on-surface-variant focus:border-primary focus:outline-none focus:ring-0",
             "disabled:opacity-40 disabled:cursor-not-allowed",
-            icon ? "pl-unit-10" : "",
+            icon ? "pl-10" : "",
             error
               ? "border-error"
               : success
