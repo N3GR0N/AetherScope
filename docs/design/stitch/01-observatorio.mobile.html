@@ -1,0 +1,208 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Observatorio Móvil — AetherScope</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F4F4F5',
+        'on-primary': '#0C0D0F',
+        'secondary': '#23252A',
+        'on-secondary': '#F4F4F5',
+        'surface': '#0C0D0F',
+        'surface-dim': '#090A0B',
+        'surface-container-low': '#131417',
+        'surface-container': '#1A1B1F',
+        'surface-container-high': '#23252A',
+        'surface-container-highest': '#2C2E34',
+        'on-surface': '#F4F4F5',
+        'on-surface-variant': '#A1A4AA',
+        'outline': '#52555C',
+        'outline-variant': '#2A2C32',
+        'error': '#E56B6B',
+        'on-error': '#101010',
+        'success': '#4EA37A',
+        'on-success': '#131313',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-5': '20px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+        'unit-12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'wordmark': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'wordmark': ['13px', { lineHeight: '18px', letterSpacing: '3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20; }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="relative min-h-[884px] w-full overflow-hidden bg-surface-dim flex flex-col justify-between p-unit-3" data-stitch-vh="min-h-[884px]===min-h-screen">
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrC_b-PGTcMKcaN1Vm5dc879iDz4mY7MDpr6mAxtF8mwhsmBFFhGUUeOxrYFZdvOgsxsFkWQYeFdNOUPPhsXhZvEYNcLPQodTS_ATOLtTbi0aL02dNyxTdGYoqH5Llp1V7C5__n7JS18JiFR_zHtvHmg3uo3DlsjMs14RaarNmrifvR1v976pdD0Ko9nOwt7fhvJT-Xl37G__Io6L23f4in2HJ3G33HDVOlcUdxbUK_VfTAvEwWjBBvKT6w" alt="Mapa del cielo centrado en M16 Pilares de la Creación" class="absolute inset-0 w-full h-full object-cover opacity-90 select-none pointer-events-none">
+
+    <!-- Retícula central compacta -->
+    <div class="absolute inset-0 flex items-center justify-center pointer-events-none" aria-hidden="true">
+      <div class="relative flex items-center justify-center">
+        <svg width="200" height="200" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <circle cx="100" cy="100" r="76" stroke="#F4F4F5" stroke-opacity="0.45" stroke-width="1"></circle>
+          <circle cx="100" cy="100" r="18" stroke="#F4F4F5" stroke-opacity="0.65" stroke-width="1"></circle>
+          <line x1="100" y1="12" x2="100" y2="30" stroke="#F4F4F5" stroke-opacity="0.6" stroke-width="1"></line>
+          <line x1="100" y1="170" x2="100" y2="188" stroke="#F4F4F5" stroke-opacity="0.6" stroke-width="1"></line>
+          <line x1="12" y1="100" x2="30" y2="100" stroke="#F4F4F5" stroke-opacity="0.6" stroke-width="1"></line>
+          <line x1="170" y1="100" x2="188" y2="100" stroke="#F4F4F5" stroke-opacity="0.6" stroke-width="1"></line>
+          <text x="100" y="9" text-anchor="middle" fill="#F4F4F5" fill-opacity="0.75" font-family="Spline Sans Mono, monospace" font-size="10">N</text>
+          <text x="7" y="103" text-anchor="middle" fill="#F4F4F5" fill-opacity="0.75" font-family="Spline Sans Mono, monospace" font-size="10">E</text>
+        </svg>
+        <div class="absolute -bottom-6 px-unit-2 py-unit-1 rounded-sm bg-surface-container/85 backdrop-blur-md border border-outline-variant">
+          <span class="font-mono text-mono-sm text-on-surface tabular-nums" data-design-text-token="mono-sm">Ø 0.42° · M16</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Barra superior móvil -->
+    <div class="relative z-20 flex flex-col gap-unit-2">
+      <header class="w-full flex items-center justify-between gap-unit-2">
+        <div class="flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-md bg-surface-container/85 backdrop-blur-md border border-outline-variant">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" stroke="#F4F4F5" stroke-width="1.5"></circle>
+            <path d="M12 2V6M12 18V22M2 12H6M18 12H22" stroke="#F4F4F5" stroke-width="1.5" stroke-linecap="round"></path>
+            <circle cx="12" cy="12" r="2.5" stroke="#F4F4F5" stroke-width="1.5"></circle>
+          </svg>
+          <span class="font-headline text-wordmark text-on-surface" data-design-text-token="wordmark">AETHERSCOPE</span>
+        </div>
+
+        <div class="flex items-center gap-unit-2">
+          <span class="inline-flex items-center gap-unit-1 px-unit-2 py-unit-1 rounded-full bg-surface-container/85 backdrop-blur-md border border-outline-variant font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">
+            <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+            CDS
+          </span>
+          <button type="button" class="inline-flex items-center gap-unit-1 px-unit-3 py-unit-2 rounded-md bg-surface-container/85 backdrop-blur-md border border-outline-variant text-on-surface font-label text-label-sm">
+            <span class="material-symbols-outlined text-[16px] text-on-surface-variant" aria-hidden="true">person</span>
+            <span data-design-text-token="label-sm">e.hubble</span>
+          </button>
+          <button type="button" aria-label="Pantalla completa" class="inline-flex items-center justify-center w-8 h-8 rounded-md bg-surface-container/85 backdrop-blur-md border border-outline-variant text-on-surface-variant">
+            <span class="material-symbols-outlined text-[18px]" aria-hidden="true">fullscreen</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Navegación compacta -->
+      <nav aria-label="Herramientas del observatorio" class="w-full grid grid-cols-3 gap-unit-1 p-unit-1 rounded-md bg-surface-container/85 backdrop-blur-md border border-outline-variant">
+        <button type="button" aria-pressed="true" class="inline-flex items-center justify-center gap-unit-1 py-unit-1 rounded bg-primary text-on-primary font-label text-label-sm">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">filter_center_focus</span>
+          <span data-design-text-token="label-sm">Retícula</span>
+        </button>
+        <button type="button" aria-pressed="false" class="inline-flex items-center justify-center gap-unit-1 py-unit-1 rounded text-on-surface-variant font-label text-label-sm">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">grid_on</span>
+          <span data-design-text-token="label-sm">Rejilla</span>
+        </button>
+        <button type="button" class="inline-flex items-center justify-center gap-unit-1 py-unit-1 rounded text-on-surface-variant font-label text-label-sm">
+          <span class="material-symbols-outlined text-[15px]" aria-hidden="true">menu_book</span>
+          <span data-design-text-token="label-sm">Catálogo</span>
+        </button>
+      </nav>
+
+      <!-- Aviso descartable compacto -->
+      <div id="mobile-reduced-banner" role="status" class="flex items-center justify-between gap-unit-2 px-unit-3 py-unit-2 rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant">
+        <p class="text-body-sm text-on-surface" data-design-text-token="body-sm">Visión reducida: servidor espejo activo.</p>
+        <button type="button" onclick="document.getElementById(&#39;mobile-reduced-banner&#39;).classList.add(&#39;hidden&#39;)" aria-label="Descartar aviso" class="text-on-surface-variant">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">close</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Panel inferior móvil apilado -->
+    <footer class="relative z-20 flex flex-col gap-unit-2">
+      <section aria-label="Telemetría J2000.0" class="rounded-md bg-surface-container/85 backdrop-blur-md border border-outline-variant p-unit-3 flex flex-col gap-unit-2">
+        <div class="flex items-center justify-between">
+          <span class="font-label text-label-sm text-on-surface-variant" data-design-text-token="label-sm">J2000.0 · Serpens</span>
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">DSS2-Red (650 nm)</span>
+        </div>
+        <div class="grid grid-cols-2 gap-unit-3">
+          <div>
+            <span class="text-body-sm text-on-surface-variant block" data-design-text-token="body-sm">AR</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">18h 18m 48.0s</span>
+          </div>
+          <div>
+            <span class="text-body-sm text-on-surface-variant block" data-design-text-token="body-sm">Dec</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">-13° 49&#39; 00&#34;</span>
+          </div>
+        </div>
+      </section>
+
+      <div class="rounded-md bg-surface-container/85 backdrop-blur-md border border-outline-variant p-unit-3 flex items-center justify-between gap-unit-3">
+        <div class="flex flex-col">
+          <span class="font-title text-title-md text-on-surface" data-design-text-token="title-md">M16 · NGC 6611</span>
+          <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">FOV 0.42° · ≤ 2°</span>
+        </div>
+        <button type="button" class="inline-flex items-center justify-center gap-unit-2 px-unit-4 py-unit-2 rounded bg-primary text-on-primary font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">biotech</span>
+          <span data-design-text-token="label-md">Analizar M16</span>
+        </button>
+      </div>
+    </footer>
+  </main>
+
+
+</body></html>

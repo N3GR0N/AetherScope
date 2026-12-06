@@ -1,38 +1,131 @@
 @import "tailwindcss";
 
+/* ─────────────────────────────────────────────────────────────
+   AetherScope — Design tokens (docs/design/stitch/DESIGN.md)
+   Escala base 4px · neutros grafito · acento invertido
+   ───────────────────────────────────────────────────────────── */
+
 @theme {
-  --color-bg: #101015;
-  --color-bar: #17171C;
-  --color-tile: #1A1A1F;
-  --color-line: #2B2B31;
-  --color-line-strong: #3A3A42;
-  --color-cream: #F1F0E1;
-  --color-muted: #9A9A92;
-  --color-accent: #506385;
-  --color-beige: #B7B6A8;
-  --color-ink: #101015;
+  /* Colors */
+  --color-primary: #F4F4F5;
+  --color-on-primary: #0C0D0F;
+  --color-secondary: #23252A;
+  --color-on-secondary: #F4F4F5;
+  --color-surface: #0C0D0F;
+  --color-surface-dim: #090A0B;
+  --color-surface-container-low: #131417;
+  --color-surface-container: #1A1B1F;
+  --color-surface-container-high: #23252A;
+  --color-surface-container-highest: #2C2E34;
+  --color-on-surface: #F4F4F5;
+  --color-on-surface-variant: #A1A4AA;
+  --color-outline: #52555C;
+  --color-outline-variant: #2A2C32;
+  --color-error: #E56B6B;
+  --color-on-error: #101010;
+  --color-success: #4EA37A;
+  --color-on-success: #131313;
 
-  --font-proto: 'Proto Mono', var(--font-proto-next, 'Share Tech Mono'), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-}
+  /* Shapes: 4 / 8 controls / 12 cards / 16 dialogs / pill */
+  --radius-sm: 4px;
+  --radius-control: 8px;
+  --radius-card: 12px;
+  --radius-dialog: 16px;
+  --radius-pill: 9999px;
 
-:root {
-  --bg: #101015;
-  --bar: #17171C;
-  --tile: #1A1A1F;
-  --line: #2B2B31;
-  --line-strong: #3A3A42;
-  --cream: #F1F0E1;
-  --muted: #9A9A92;
-  --accent: #506385;
-  --beige: #B7B6A8;
-  --ink: #101015;
+  /* Spacing scale (4px base) */
+  --spacing-unit-1: 4px;
+  --spacing-unit-2: 8px;
+  --spacing-unit-3: 12px;
+  --spacing-unit-4: 16px;
+  --spacing-unit-5: 20px;
+  --spacing-unit-6: 24px;
+  --spacing-unit-8: 32px;
+  --spacing-unit-12: 48px;
 
-  --font-proto: 'Proto Mono', var(--font-proto-next, 'Share Tech Mono'), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  /* Typography */
+  --font-sans: var(--font-instrument), ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: var(--font-spline), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --text-display-lg: 40px;
+  --text-display-lg--line-height: 44px;
+  --text-display-lg--letter-spacing: -0.8px;
+  --text-display-lg--font-weight: 500;
+
+  --text-display-lg-mobile: 28px;
+  --text-display-lg-mobile--line-height: 32px;
+  --text-display-lg-mobile--letter-spacing: -0.5px;
+  --text-display-lg-mobile--font-weight: 500;
+
+  --text-headline-lg: 24px;
+  --text-headline-lg--line-height: 30px;
+  --text-headline-lg--letter-spacing: -0.4px;
+  --text-headline-lg--font-weight: 500;
+
+  --text-headline-md: 18px;
+  --text-headline-md--line-height: 24px;
+  --text-headline-md--letter-spacing: -0.25px;
+  --text-headline-md--font-weight: 500;
+
+  --text-title-md: 15px;
+  --text-title-md--line-height: 20px;
+  --text-title-md--letter-spacing: -0.1px;
+  --text-title-md--font-weight: 500;
+
+  --text-body-md: 14px;
+  --text-body-md--line-height: 21px;
+  --text-body-md--letter-spacing: 0px;
+  --text-body-md--font-weight: 400;
+
+  --text-body-sm: 12px;
+  --text-body-sm--line-height: 18px;
+  --text-body-sm--letter-spacing: 0px;
+  --text-body-sm--font-weight: 400;
+
+  --text-label-md: 13px;
+  --text-label-md--line-height: 18px;
+  --text-label-md--letter-spacing: 0px;
+  --text-label-md--font-weight: 500;
+
+  --text-label-sm: 11px;
+  --text-label-sm--line-height: 16px;
+  --text-label-sm--letter-spacing: 0.1px;
+  --text-label-sm--font-weight: 500;
+
+  --text-mono-lg: 22px;
+  --text-mono-lg--line-height: 28px;
+  --text-mono-lg--letter-spacing: -0.3px;
+  --text-mono-lg--font-weight: 400;
+
+  --text-mono-md: 13px;
+  --text-mono-md--line-height: 18px;
+  --text-mono-md--letter-spacing: 0px;
+  --text-mono-md--font-weight: 400;
+
+  --text-mono-sm: 11px;
+  --text-mono-sm--line-height: 16px;
+  --text-mono-sm--letter-spacing: 0px;
+  --text-mono-sm--font-weight: 400;
+
+  --text-wordmark: 13px;
+  --text-wordmark--line-height: 18px;
+  --text-wordmark--letter-spacing: 3px;
+  --text-wordmark--font-weight: 500;
+
+  /* Motion */
+  --ease-state: cubic-bezier(0.4, 0, 0.2, 1);
+  --ease-surface: cubic-bezier(0.2, 0, 0, 1);
+  --ease-exit: cubic-bezier(0.3, 0, 1, 1);
+
+  /* Legacy alias: se elimina en la pasada final */
+  --font-proto: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
-  * {
-    border-color: var(--line);
+  *,
+  ::before,
+  ::after {
+    border-color: var(--color-outline-variant);
     box-sizing: border-box;
   }
 
@@ -42,27 +135,69 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    overflow: hidden;
-    background-color: var(--bg);
-    color: var(--cream);
-    font-family: var(--font-proto);
+    background-color: var(--color-surface);
+    color: var(--color-on-surface);
+    font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    overflow: hidden;
     user-select: none;
     -webkit-user-select: none;
   }
 
   ::selection {
-    background: var(--accent);
-    color: var(--cream);
+    background: var(--color-primary);
+    color: var(--color-on-primary);
   }
 
-  button, input, textarea, select {
+  button,
+  input,
+  textarea,
+  select {
     font-family: inherit;
+    font-size: inherit;
+  }
+
+  /* Foco visible único en todo el instrumento */
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+
+  /* Datos numéricos nunca bailan */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
   }
 }
 
-/* ─── Aladin Lite WebGL Canvas Container ─── */
+@layer utilities {
+  .scrollbar-none {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* ─────────────────────────────────────────────────────────────
+   Aladin Lite: el motor se monta a pantalla completa y su
+   cromado propio se oculta para que sólo quede el cielo.
+   ───────────────────────────────────────────────────────────── */
 #aladin-lite-div,
 #aladin-analyze-div,
 #aetherscope-canvas-container {
@@ -70,7 +205,7 @@
   inset: 0;
   width: 100vw;
   height: 100vh;
-  background-color: var(--bg);
+  background-color: var(--color-surface);
 }
 
 #aladin-lite-div canvas,
@@ -81,7 +216,6 @@
   display: block;
 }
 
-/* Clean up default Aladin UI chrome */
 .aladin-control,
 .aladin-reticle,
 .aladin-location-box,
@@ -113,21 +247,13 @@
 }
 
 .aladin-logo:hover {
-  opacity: 0.7 !important;
+  opacity: 0.6 !important;
 }
 
-/* Scrollbar utilities */
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
-}
-.scrollbar-none {
-  -ms-overflow-style: none;
-  scrollbar-width: none;
-}
-
-
-/* ─── CDS Tactical Status Animations ─── */
-@keyframes cds-fade-in {
+/* ─────────────────────────────────────────────────────────────
+   CDS status motion (entrada de superficie y barrido de escaneo)
+   ───────────────────────────────────────────────────────────── */
+@keyframes aether-fade-in {
   from {
     opacity: 0;
   }
@@ -136,7 +262,7 @@
   }
 }
 
-@keyframes cds-scan {
+@keyframes aether-scan {
   0% {
     transform: translateX(-100%);
   }
@@ -145,8 +271,9 @@
   }
 }
 
-@keyframes cds-dot-pulse {
-  0%, 100% {
+@keyframes aether-dot-pulse {
+  0%,
+  100% {
     opacity: 0.2;
   }
   50% {
@@ -154,28 +281,28 @@
   }
 }
 
-.cds-fade {
-  animation: cds-fade-in 200ms ease-in-out forwards;
+.surface-enter {
+  animation: aether-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
 }
 
 .cds-scan-bar {
-  animation: cds-scan 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: aether-scan 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
 }
 
 .animate-cds-dot-1 {
-  animation: cds-dot-pulse 1.2s infinite;
+  animation: aether-dot-pulse 1.2s infinite;
 }
 
 .animate-cds-dot-2 {
-  animation: cds-dot-pulse 1.2s infinite 0.2s;
+  animation: aether-dot-pulse 1.2s infinite 0.2s;
 }
 
 .animate-cds-dot-3 {
-  animation: cds-dot-pulse 1.2s infinite 0.4s;
+  animation: aether-dot-pulse 1.2s infinite 0.4s;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .cds-fade {
+  .surface-enter {
     animation: none;
     opacity: 1;
   }
@@ -183,9 +310,6 @@
   .cds-scan-bar {
     animation: none;
     transform: none;
-    left: 0;
-    width: 100%;
-    background: #506385;
   }
 
   .animate-cds-dot-1,

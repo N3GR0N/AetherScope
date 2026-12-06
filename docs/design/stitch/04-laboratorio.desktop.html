@@ -1,0 +1,393 @@
+<!DOCTYPE html><html lang="es" class="dark"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Laboratorio Espectroscópico — AetherScope</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#F4F4F5',
+        'on-primary': '#0C0D0F',
+        'secondary': '#23252A',
+        'on-secondary': '#F4F4F5',
+        'surface': '#0C0D0F',
+        'surface-dim': '#090A0B',
+        'surface-container-low': '#131417',
+        'surface-container': '#1A1B1F',
+        'surface-container-high': '#23252A',
+        'surface-container-highest': '#2C2E34',
+        'on-surface': '#F4F4F5',
+        'on-surface-variant': '#A1A4AA',
+        'outline': '#52555C',
+        'outline-variant': '#2A2C32',
+        'error': '#E56B6B',
+        'on-error': '#101010',
+        'success': '#4EA37A',
+        'on-success': '#131313',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'unit-1': '4px',
+        'unit-2': '8px',
+        'unit-3': '12px',
+        'unit-4': '16px',
+        'unit-5': '20px',
+        'unit-6': '24px',
+        'unit-8': '32px',
+        'unit-12': '48px',
+      },
+      fontFamily: {
+        'display': ['"Instrument Sans"', 'sans-serif'],
+        'headline': ['"Instrument Sans"', 'sans-serif'],
+        'title': ['"Instrument Sans"', 'sans-serif'],
+        'body': ['"Instrument Sans"', 'sans-serif'],
+        'label': ['"Instrument Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+        'wordmark': ['"Instrument Sans"', 'sans-serif'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '44px', letterSpacing: '-0.8px', fontWeight: '500' }],
+        'display-lg-mobile': ['28px', { lineHeight: '32px', letterSpacing: '-0.5px', fontWeight: '500' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'headline-md': ['18px', { lineHeight: '24px', letterSpacing: '-0.25px', fontWeight: '500' }],
+        'title-md': ['15px', { lineHeight: '20px', letterSpacing: '-0.1px', fontWeight: '500' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'mono-lg': ['22px', { lineHeight: '28px', letterSpacing: '-0.3px', fontWeight: '400' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '400' }],
+        'wordmark': ['13px', { lineHeight: '18px', letterSpacing: '3px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&amp;family=Spline+Sans+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@300,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 20; }
+    @media (prefers-reduced-motion: reduce) { * { transition-duration: 0.01ms !important; animation-duration: 0.01ms !important; } }
+  </style>
+</head>
+<body class="bg-surface text-on-surface font-body antialiased">
+  <main class="relative min-h-[1024px] w-full overflow-hidden bg-surface-dim flex justify-between p-unit-5" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Mapa fijo en el sector capturado, sin interacción -->
+    <img src="https://lh3.googleusercontent.com/aida/ALJJyrC_b-PGTcMKcaN1Vm5dc879iDz4mY7MDpr6mAxtF8mwhsmBFFhGUUeOxrYFZdvOgsxsFkWQYeFdNOUPPhsXhZvEYNcLPQodTS_ATOLtTbi0aL02dNyxTdGYoqH5Llp1V7C5__n7JS18JiFR_zHtvHmg3uo3DlsjMs14RaarNmrifvR1v976pdD0Ko9nOwt7fhvJT-Xl37G__Io6L23f4in2HJ3G33HDVOlcUdxbUK_VfTAvEwWjBBvKT6w" alt="Sector capturado M16 fijo para análisis" class="absolute inset-0 w-full h-full object-cover opacity-85 select-none pointer-events-none">
+
+    <!-- Columna izquierda: Barra superior + Selector de capas -->
+    <div class="relative z-10 flex flex-col justify-between pointer-events-auto">
+      <header class="flex items-center gap-unit-3">
+        <a href="#observatorio" class="inline-flex items-center gap-unit-2 px-unit-3 py-unit-2 rounded-md bg-surface-container/85 backdrop-blur-md border border-outline-variant text-on-surface hover:bg-surface-container-high font-label text-label-md">
+          <span class="material-symbols-outlined text-[18px]" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Observatorio</span>
+        </a>
+
+        <div class="flex items-center gap-unit-3 px-unit-4 py-unit-2 rounded-md bg-surface-container/85 backdrop-blur-md border border-outline-variant">
+          <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">/analyze</span>
+          <span class="font-label text-label-md text-on-surface" data-design-text-token="label-md">Laboratorio espectroscópico</span>
+        </div>
+      </header>
+
+      <!-- Selector de capas de selección única -->
+      <section aria-label="Selector de banda espectral" class="flex flex-col gap-unit-2 max-w-md">
+        <div role="radiogroup" aria-label="Capas espectrales" class="inline-flex flex-wrap items-center gap-unit-1 p-unit-1 rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant">
+          <button type="button" role="radio" aria-checked="true" class="layer-btn px-unit-3 py-unit-2 rounded bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Óptico DSS2</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="layer-btn px-unit-3 py-unit-2 rounded text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">JWST</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="layer-btn px-unit-3 py-unit-2 rounded text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">AllWISE</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" disabled title="Sin cobertura Chandra en este sector" class="px-unit-3 py-unit-2 rounded bg-surface-container-low text-on-surface-variant line-through cursor-not-allowed font-label text-label-sm">
+            <span data-design-text-token="label-sm">Chandra</span>
+          </button>
+          <button type="button" role="radio" aria-checked="false" class="layer-btn px-unit-3 py-unit-2 rounded text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-sm">Gaia</span>
+          </button>
+        </div>
+        <span class="font-mono text-mono-sm text-on-surface-variant px-unit-2 py-unit-1 rounded bg-surface-container/80 backdrop-blur-md border border-outline-variant self-start tabular-nums" data-design-text-token="mono-sm">
+          Sector fijo · AR 18h 18m 48.0s · Dec -13° 49&#39; 00&#34; · Chandra no disponible
+        </span>
+      </section>
+    </div>
+
+    <!-- Botón flotante para mostrar panel cuando está oculto -->
+    <button id="btn-show-panel" type="button" class="hidden fixed top-5 right-5 z-30 inline-flex items-center gap-unit-2 px-unit-4 py-unit-2 rounded-md bg-surface-container/90 backdrop-blur-md border border-outline-variant text-on-surface font-label text-label-md hover:bg-surface-container-high">
+      <span class="material-symbols-outlined text-[18px]" aria-hidden="true">dock_to_left</span>
+      <span data-design-text-token="label-md">Mostrar panel</span>
+    </button>
+
+    <!-- Panel lateral derecho de análisis -->
+    <aside id="analysis-panel" aria-label="Panel de análisis espectroscópico" class="relative z-20 w-[520px] max-h-[calc(1024px-40px)] overflow-y-auto rounded-lg bg-surface-container/92 backdrop-blur-md border border-outline-variant p-unit-5 flex flex-col gap-unit-5" data-stitch-vh="max-h-[calc(1024px-40px)]===max-h-[calc(100vh-40px)]">
+      <!-- Cabecera + control ocultar panel + selector de estado -->
+      <header class="flex items-center justify-between gap-unit-3 border-b border-outline-variant pb-unit-3">
+        <div class="flex items-center gap-unit-2">
+          <button id="btn-state-registered" type="button" class="px-unit-2 py-unit-1 rounded bg-primary text-on-primary font-label text-label-sm">Registrado</button>
+          <button id="btn-state-empty" type="button" class="px-unit-2 py-unit-1 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm">Sin objeto</button>
+        </div>
+        <button id="btn-hide-panel" type="button" class="inline-flex items-center gap-unit-1 px-unit-3 py-unit-1 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant hover:text-on-surface font-label text-label-sm">
+          <span class="material-symbols-outlined text-[16px]" aria-hidden="true">visibility_off</span>
+          <span data-design-text-token="label-sm">Ocultar panel</span>
+        </button>
+      </header>
+
+      <!-- MODO 1: Objeto registrado -->
+      <div id="view-registered" class="flex flex-col gap-unit-4">
+        <!-- Identificación del objeto -->
+        <section class="rounded-md bg-surface-container-low border border-outline-variant p-unit-4 flex flex-col gap-unit-3">
+          <div class="flex items-center justify-between gap-unit-2">
+            <span class="inline-flex items-center gap-unit-2 px-unit-2 py-unit-1 rounded-full bg-surface-container-high border border-outline-variant font-label text-label-sm text-on-surface">
+              <span class="w-1.5 h-1.5 rounded-full bg-success" aria-hidden="true"></span>
+              <span data-design-text-token="label-sm">Objeto registrado</span>
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Serpens</span>
+          </div>
+          <div>
+            <h1 class="font-headline text-headline-lg text-on-surface" data-design-text-token="headline-lg">Pilares de la Creación (M16)</h1>
+            <p class="text-body-sm text-on-surface-variant mt-unit-1" data-design-text-token="body-sm">
+              Región H II de formación estelar activa con frentes de fotoevaporación en gas molecular denso.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 gap-unit-3 pt-unit-2 border-t border-outline-variant">
+            <div>
+              <span class="text-body-sm text-on-surface-variant block" data-design-text-token="body-sm">Distancia</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">6 500 años luz</span>
+            </div>
+            <div>
+              <span class="text-body-sm text-on-surface-variant block" data-design-text-token="body-sm">Confianza promedio</span>
+              <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">91.5%</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Composición y régimen físico (histograma de abundancia y confianza) -->
+        <section class="rounded-md bg-surface-container-low border border-outline-variant p-unit-4 flex flex-col gap-unit-3">
+          <header class="flex items-baseline justify-between">
+            <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Composición elemental</h2>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Abundancia · Confianza</span>
+          </header>
+
+          <div class="flex flex-col gap-unit-3">
+            <div class="flex flex-col gap-unit-1">
+              <div class="flex justify-between">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">H (Hidrógeno)</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">71.4% · conf. 98%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 71.4%"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-unit-1">
+              <div class="flex justify-between">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">O III (Oxígeno doblemente ionizado)</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">14.2% · conf. 94%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 14.2%"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-unit-1">
+              <div class="flex justify-between">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">S II (Azufre ionizado)</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">8.1% · conf. 89%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 8.1%"></div>
+              </div>
+            </div>
+
+            <div class="flex flex-col gap-unit-1">
+              <div class="flex justify-between">
+                <span class="font-mono text-mono-sm text-on-surface" data-design-text-token="mono-sm">He (Helio neutro)</span>
+                <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">6.3% · conf. 85%</span>
+              </div>
+              <div class="w-full h-1.5 rounded-full bg-surface-container-highest overflow-hidden">
+                <div class="h-full bg-primary rounded-full" style="width: 6.3%"></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Régimen físico y metadatos -->
+        <section class="grid grid-cols-2 gap-unit-3">
+          <div class="rounded-md bg-surface-container-low border border-outline-variant p-unit-3 flex flex-col gap-unit-1">
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Régimen térmico</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">8 200 K · Fotoionizado</span>
+          </div>
+          <div class="rounded-md bg-surface-container-low border border-outline-variant p-unit-3 flex flex-col gap-unit-1">
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Campo radiativo</span>
+            <span class="font-mono text-mono-md text-on-surface tabular-nums" data-design-text-token="mono-md">UV extremo · log U -2.4</span>
+          </div>
+          <div class="col-span-2 rounded-md bg-surface-container-low border border-outline-variant p-unit-3 flex flex-col gap-unit-1">
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Fenómeno dominante</span>
+            <span class="text-body-md text-on-surface" data-design-text-token="body-md">Fotoevaporación en frente de ionización</span>
+          </div>
+          <div class="col-span-2 rounded-md bg-surface-container-low border border-outline-variant p-unit-3 flex items-center justify-between">
+            <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Metadatos de catálogo</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">SIMBAD · CDS · J2000.0</span>
+          </div>
+        </section>
+      </div>
+
+      <!-- MODO 2: Campo sin objeto (candidatos cercanos + distancia no calculable) -->
+      <div id="view-empty" class="hidden flex-col gap-unit-4">
+        <section class="rounded-md bg-surface-container-low border border-outline-variant p-unit-4 flex flex-col gap-unit-2">
+          <div class="flex items-center justify-between">
+            <span class="inline-flex items-center gap-unit-2 px-unit-2 py-unit-1 rounded-full bg-surface-container-high border border-outline-variant font-label text-label-sm text-on-surface-variant">
+              Campo sin objeto
+            </span>
+            <span class="font-mono text-mono-sm text-on-surface-variant" data-design-text-token="mono-sm">Distancia: no calculable</span>
+          </div>
+          <p class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">
+            No se registró coincidencia directa en el centro de la retícula. Seleccioná uno de los 5 candidatos cercanos detectados:
+          </p>
+        </section>
+
+        <div class="flex flex-col gap-unit-2">
+          <button type="button" class="w-full text-left rounded-md bg-surface-container-low border border-outline-variant p-unit-3 hover:bg-surface-container-high flex items-center justify-between">
+            <div>
+              <span class="font-title text-title-md text-on-surface block" data-design-text-token="title-md">NGC 6611</span>
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Cúmulo abierto · Serpens</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0.08°</span>
+          </button>
+          <button type="button" class="w-full text-left rounded-md bg-surface-container-low border border-outline-variant p-unit-3 hover:bg-surface-container-high flex items-center justify-between">
+            <div>
+              <span class="font-title text-title-md text-on-surface block" data-design-text-token="title-md">HD 168076</span>
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Estrella binaria O4V · Serpens</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0.11°</span>
+          </button>
+          <button type="button" class="w-full text-left rounded-md bg-surface-container-low border border-outline-variant p-unit-3 hover:bg-surface-container-high flex items-center justify-between">
+            <div>
+              <span class="font-title text-title-md text-on-surface block" data-design-text-token="title-md">BD-13 4923</span>
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Estrella de tipo O · Serpens</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0.15°</span>
+          </button>
+          <button type="button" class="w-full text-left rounded-md bg-surface-container-low border border-outline-variant p-unit-3 hover:bg-surface-container-high flex items-center justify-between">
+            <div>
+              <span class="font-title text-title-md text-on-surface block" data-design-text-token="title-md">HH 216</span>
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Objeto Herbig-Haro · Serpens</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0.19°</span>
+          </button>
+          <button type="button" class="w-full text-left rounded-md bg-surface-container-low border border-outline-variant p-unit-3 hover:bg-surface-container-high flex items-center justify-between">
+            <div>
+              <span class="font-title text-title-md text-on-surface block" data-design-text-token="title-md">LDN 463</span>
+              <span class="text-body-sm text-on-surface-variant" data-design-text-token="body-sm">Nebulosa oscura · Serpens</span>
+            </div>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums" data-design-text-token="mono-sm">0.27°</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bitácora de misión -->
+      <section class="rounded-md bg-surface-container-low border border-outline-variant p-unit-4 flex flex-col gap-unit-3">
+        <header class="flex items-center justify-between gap-unit-2">
+          <h2 class="font-title text-title-md text-on-surface" data-design-text-token="title-md">Bitácora de misión</h2>
+          <div class="flex items-center gap-unit-2">
+            <button type="button" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Importar</button>
+            <button type="button" class="font-label text-label-sm text-on-surface-variant hover:text-on-surface">Exportar</button>
+            <button type="button" class="font-label text-label-sm text-error hover:opacity-80">Vaciar</button>
+          </div>
+        </header>
+
+        <div class="flex gap-unit-2">
+          <input type="text" placeholder="Registrar observación técnica del sector..." class="flex-1 px-unit-3 py-unit-2 rounded bg-surface-container border border-outline-variant text-body-sm text-on-surface placeholder:text-on-surface-variant focus:border-primary focus:ring-0 focus:outline-none">
+          <button type="button" class="px-unit-3 py-unit-2 rounded bg-primary text-on-primary font-label text-label-sm">
+            <span data-design-text-token="label-sm">Guardar</span>
+          </button>
+        </div>
+
+        <ul class="flex flex-col gap-unit-2 pt-unit-2 border-t border-outline-variant">
+          <li class="flex items-start justify-between gap-unit-2 text-body-sm">
+            <span class="text-on-surface" data-design-text-token="body-sm">Pico de emisión [O III] confirmado en columna norte.</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">05:42 UTC</span>
+          </li>
+          <li class="flex items-start justify-between gap-unit-2 text-body-sm">
+            <span class="text-on-surface" data-design-text-token="body-sm">Comparativa DSS2 vs JWST guardada en catálogo.</span>
+            <span class="font-mono text-mono-sm text-on-surface-variant tabular-nums shrink-0" data-design-text-token="mono-sm">05:18 UTC</span>
+          </li>
+        </ul>
+      </section>
+    </aside>
+  </main>
+
+  <script>
+    const panel = document.getElementById('analysis-panel');
+    const btnHide = document.getElementById('btn-hide-panel');
+    const btnShow = document.getElementById('btn-show-panel');
+    btnHide.addEventListener('click', () => {
+      panel.classList.add('hidden');
+      btnShow.classList.remove('hidden');
+    });
+    btnShow.addEventListener('click', () => {
+      panel.classList.remove('hidden');
+      btnShow.classList.add('hidden');
+    });
+
+    const btnReg = document.getElementById('btn-state-registered');
+    const btnEmpty = document.getElementById('btn-state-empty');
+    const viewReg = document.getElementById('view-registered');
+    const viewEmpty = document.getElementById('view-empty');
+    btnReg.addEventListener('click', () => {
+      viewReg.classList.remove('hidden');
+      viewEmpty.classList.add('hidden');
+      btnReg.className = 'px-unit-2 py-unit-1 rounded bg-primary text-on-primary font-label text-label-sm';
+      btnEmpty.className = 'px-unit-2 py-unit-1 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm';
+    });
+    btnEmpty.addEventListener('click', () => {
+      viewEmpty.classList.remove('hidden');
+      viewEmpty.classList.add('flex');
+      viewReg.classList.add('hidden');
+      btnEmpty.className = 'px-unit-2 py-unit-1 rounded bg-primary text-on-primary font-label text-label-sm';
+      btnReg.className = 'px-unit-2 py-unit-1 rounded bg-surface-container-high border border-outline-variant text-on-surface-variant font-label text-label-sm';
+    });
+
+    document.querySelectorAll('.layer-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.layer-btn').forEach(b => {
+          b.setAttribute('aria-checked', 'false');
+          b.className = 'layer-btn px-unit-3 py-unit-2 rounded text-on-surface-variant hover:text-on-surface font-label text-label-sm transition-colors duration-state-change ease-state-change';
+        });
+        btn.setAttribute('aria-checked', 'true');
+        btn.className = 'layer-btn px-unit-3 py-unit-2 rounded bg-primary text-on-primary font-label text-label-sm transition-colors duration-state-change ease-state-change';
+      });
+    });
+  </script>
+
+
+</body></html>

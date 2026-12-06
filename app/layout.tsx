@@ -1,12 +1,17 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Share_Tech_Mono } from "next/font/google";
+import { Instrument_Sans, Spline_Sans_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 
-const shareTechMono = Share_Tech_Mono({
-  weight: "400",
+const instrumentSans = Instrument_Sans({
   subsets: ["latin"],
-  variable: "--font-proto-next",
+  variable: "--font-instrument",
+  display: "swap",
+});
+
+const splineSansMono = Spline_Sans_Mono({
+  subsets: ["latin"],
+  variable: "--font-spline",
   display: "swap",
 });
 
@@ -32,7 +37,7 @@ export const viewport: Viewport = {
   initialScale: 1.0,
   maximumScale: 1.0,
   userScalable: false,
-  themeColor: "#101015",
+  themeColor: "#0C0D0F",
 };
 
 export default function RootLayout({
@@ -43,9 +48,9 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`dark h-full w-full overflow-hidden select-none bg-[#101015] ${shareTechMono.variable}`}
+      className={`dark h-full w-full overflow-hidden bg-surface text-on-surface ${instrumentSans.variable} ${splineSansMono.variable}`}
     >
-      <body className="h-full w-full overflow-hidden bg-[#101015] text-[#F1F0E1] antialiased font-[family-name:var(--font-proto)]">
+      <body className="h-full w-full overflow-hidden bg-surface text-on-surface antialiased font-sans">
         <AuthProvider>{children}</AuthProvider>
       </body>
     </html>
