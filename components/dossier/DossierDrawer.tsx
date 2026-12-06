@@ -5,28 +5,20 @@ import { COSMIC_TARGETS, type CosmicTarget } from "@/lib/astronomy/targets";
 import {
   X,
   Compass,
-  Telescope,
   Atom,
   ArrowRight,
+  Crosshair,
 } from "lucide-react";
+import { Modal } from "@/components/ui/Modal";
+import { Button } from "@/components/ui/Button";
+import { Card } from "@/components/ui/Card";
+import { Badge, DataChip } from "@/components/ui/Badge";
 
-const CATEGORY_LABELS: Record<CosmicTarget["category"], { label: string; badge: string }> = {
-  nebula: {
-    label: "NEBULOSA DE EMISIÓN",
-    badge: "text-[#F1F0E1] border-[#3A3A42] bg-[#17171C]",
-  },
-  galaxy: {
-    label: "GALAXIA ESPIRAL",
-    badge: "text-[#F1F0E1] border-[#3A3A42] bg-[#17171C]",
-  },
-  "deep-field": {
-    label: "CAMPO PROFUNDO / LENTE",
-    badge: "text-[#F1F0E1] border-[#3A3A42] bg-[#17171C]",
-  },
-  "black-hole": {
-    label: "AGUJERO NEGRO SUPERMASIVO",
-    badge: "text-[#F1F0E1] border-[#3A3A42] bg-[#17171C]",
-  },
+const CATEGORY_LABELS: Record<CosmicTarget["category"], { title: string }> = {
+  nebula: { title: "Nebulosa de emisión" },
+  galaxy: { title: "Galaxia espiral" },
+  "deep-field": { title: "Campo profundo / lente" },
+  "black-hole": { title: "Núcleo galáctico" },
 };
 
 export default function DossierDrawer() {
@@ -45,237 +37,176 @@ export default function DossierDrawer() {
 
   return (
     <>
-      {/* ─── 1. Full Targets Catalog Modal / Gallery Drawer ─── */}
-      {isCatalogOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/80 backdrop-blur-xs select-none font-[family-name:var(--font-proto)]">
-          <div className="bg-[#1A1A1F] border border-[#2B2B31] w-full max-w-4xl max-h-[90vh] sm:max-h-[85vh] flex flex-col overflow-hidden shadow-2xl">
-            {/* Modal Header */}
-            <div className="p-3 sm:p-4 bg-[#17171C] border-b border-[#2B2B31] flex items-center justify-between">
-              <div className="flex items-center gap-2.5 sm:gap-3">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="/favicon.ico"
-                  alt="AetherScope"
-                  className="w-4.5 h-4.5 sm:w-5 sm:h-5 shrink-0 object-contain"
-                />
-                <div>
-                  <h2 className="text-[#F1F0E1] font-semibold text-xs sm:text-sm tracking-[0.14em] uppercase flex items-center gap-2">
-                    <span>CATÁLOGO CIENTÍFICO DEEP SPACE</span>
-                    <span className="text-[9px] sm:text-[10px] font-normal px-1.5 sm:px-2 py-0.5 bg-[#101015] border border-[#2B2B31] text-[#9A9A92]">
-                      {COSMIC_TARGETS.length} OBJETOS
-                    </span>
-                  </h2>
-                  <p className="hidden xs:block text-[9.5px] sm:text-[10px] text-[#9A9A92] uppercase tracking-wider">
-                    Selecciona un objetivo cósmico para navegación y análisis espectral
-                  </p>
-                </div>
-              </div>
+      {/* ─── 1. Catálogo curado de objetos ─── */}
+      <Modal
+        isOpen={isCatalogOpen}
+        onClose={() => setCatalogOpen(false)}
+        title="Catálogo de objetos curados"
+        eyebrow={`${COSMIC_TARGETS.length} regiones de referencia`}
+        size="xl"
+        ariaLabel="Catálogo de objetos curados"
+        headerAccessory={
+          <Badge variant="outline" className="hidden sm:inline-flex">
+            Aladin Lite v3
+          </Badge>
+        }
+      >
+        <p className="mb-unit-4 text-body-md text-on-surface-variant">
+          Regiones calibradas para inspección multiespectral inmediata.
+        </p>
 
-              <button
-                onClick={() => setCatalogOpen(false)}
-                className="w-7 h-7 sm:w-8 sm:h-8 bg-transparent hover:bg-[#101015] text-[#9A9A92] hover:text-[#F1F0E1] flex items-center justify-center transition-colors cursor-pointer border border-[#2B2B31]"
+        <div className="grid grid-cols-1 gap-unit-4 md:grid-cols-2 lg:grid-cols-3">
+          {COSMIC_TARGETS.map((target) => {
+            const isSelected = selectedTarget?.id === target.id;
+            const cat = CATEGORY_LABELS[target.category];
+
+            return (
+              <Card
+                key={target.id}
+                tone="low"
+                className="flex flex-col justify-between gap-unit-4 p-unit-4"
               >
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-
-            {/* Catalog Grid Cards */}
-            <div className="flex-1 overflow-y-auto p-3 sm:p-4 grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3 bg-[#101015]">
-              {COSMIC_TARGETS.map((target) => {
-                const isSelected = selectedTarget?.id === target.id;
-                const cat = CATEGORY_LABELS[target.category];
-
-                return (
-                  <div
-                    key={target.id}
-                    className={`p-3.5 sm:p-4 border transition-colors flex flex-col justify-between gap-3 ${
-                      isSelected
-                        ? "bg-[#506385] border-[#506385] text-[#F1F0E1]"
-                        : "bg-[#1A1A1F] border-[#2B2B31] hover:border-[#3A3A42]"
-                    }`}
-                  >
-                    <div className="space-y-2">
-                      <div className="flex items-start justify-between gap-2">
-                        <span className={`text-[9px] sm:text-[9.5px] uppercase tracking-wider px-2 py-0.5 border ${cat.badge}`}>
-                          {cat.label}
-                        </span>
-                        <span className="text-[9.5px] sm:text-[10px] uppercase tracking-wider text-[#9A9A92]">
-                          {target.constellation}
-                        </span>
-                      </div>
-
-                      <h3 className="text-[#F1F0E1] font-bold text-sm sm:text-base uppercase tracking-wide">
-                        {target.name}
-                      </h3>
-
-                      <p className="text-[10.5px] sm:text-[11px] text-[#F1F0E1]/75 leading-relaxed line-clamp-2 uppercase">
-                        {target.description}
-                      </p>
-
-                      {/* Chemical Elements Detected Chips */}
-                      <div className="flex flex-wrap gap-1 pt-1">
-                        {target.spectroscopy.detectedElements.slice(0, 4).map((elem) => (
-                          <span
-                            key={elem}
-                            className="text-[8.5px] sm:text-[9px] px-1.5 py-0.5 bg-[#101015] text-[#F1F0E1]/80 border border-[#2B2B31]"
-                          >
-                            {elem}
-                          </span>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="pt-2 border-t border-[#2B2B31] flex items-center justify-between text-xs">
-                      <span className="text-[10.5px] sm:text-[11px] text-[#9A9A92] tabular-nums uppercase">
-                        {target.distance}
-                      </span>
-                      <button
-                        onClick={() => {
-                          navigateToTarget(target);
-                          setCatalogOpen(false);
-                        }}
-                        className={`px-2.5 sm:px-3 py-1.5 text-[9.5px] sm:text-[10px] uppercase font-bold tracking-[0.1em] transition-colors flex items-center gap-1.5 cursor-pointer border ${
-                          isSelected
-                            ? "bg-[#F1F0E1] text-[#101015] border-[#F1F0E1]"
-                            : "bg-[#506385] text-[#F1F0E1] border-[#506385] hover:opacity-90"
-                        }`}
-                      >
-                        <Telescope className="w-3.5 h-3.5" />
-                        <span>{isSelected ? "Fijado en Visor" : "Fijar Objetivo"}</span>
-                      </button>
-                    </div>
+                <div className="flex flex-col gap-unit-3">
+                  <div>
+                    <h3 className="font-title text-title-md text-on-surface">
+                      {target.name}
+                    </h3>
+                    <p className="text-body-sm text-on-surface-variant">
+                      {cat.title} · {target.constellation}
+                    </p>
                   </div>
-                );
-              })}
-            </div>
 
-            {/* Modal Footer */}
-            <div className="p-3 bg-[#17171C] border-t border-[#2B2B31] flex items-center justify-between text-[9.5px] sm:text-[10px] uppercase tracking-[0.14em] text-[#9A9A92]">
-              <span className="truncate max-w-[200px] xs:max-w-none">ALADIN LITE V3 • MOTOR CINEMÁTICO</span>
-              <button
-                onClick={() => setCatalogOpen(false)}
-                className="text-[#F1F0E1] hover:underline transition-colors cursor-pointer shrink-0"
-              >
-                CERRAR GALERÍA
-              </button>
-            </div>
-          </div>
+                  <div className="flex items-baseline justify-between border-t border-outline-variant pt-unit-2">
+                    <span className="text-body-sm text-on-surface-variant">Distancia</span>
+                    <span className="font-mono text-mono-sm text-on-surface tabular-nums">
+                      {target.distance}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-wrap gap-unit-1">
+                    {target.spectroscopy.detectedElements.slice(0, 4).map((elem) => (
+                      <DataChip key={elem}>{elem}</DataChip>
+                    ))}
+                  </div>
+                </div>
+
+                <Button
+                  type="button"
+                  variant={isSelected ? "secondary" : "primary"}
+                  size="sm"
+                  className="w-full"
+                  onClick={() => {
+                    navigateToTarget(target);
+                    setCatalogOpen(false);
+                  }}
+                >
+                  <Crosshair className="h-4 w-4" aria-hidden="true" />
+                  {isSelected ? "Objetivo fijado" : "Fijar objetivo"}
+                </Button>
+              </Card>
+            );
+          })}
         </div>
-      )}
+      </Modal>
 
-      {/* ─── 2. Deep Space Dossier Lab Card ─── */}
+      {/* ─── 2. Dossier de objetivo cósmico ─── */}
       {currentMode === "dossier" && selectedTarget && !isCatalogOpen && (
         <aside
-          aria-label="Laboratorio de Análisis Astrofísico"
-          className="fixed top-16 left-2.5 right-2.5 sm:left-auto sm:right-4 sm:top-20 z-40 w-auto sm:w-[360px] max-w-[calc(100vw-1.25rem)] bg-[#1A1A1F] border border-[#2B2B31] flex flex-col overflow-hidden font-[family-name:var(--font-proto)] select-none shadow-2xl"
+          aria-labelledby="dossier-title"
+          className="fixed inset-x-0 bottom-0 z-40 flex max-h-[85vh] w-full flex-col gap-unit-5 overflow-hidden rounded-t-dialog border border-outline-variant bg-surface-container/90 p-unit-5 backdrop-blur-md sm:inset-x-auto sm:bottom-auto sm:right-unit-5 sm:top-unit-5 sm:max-h-[calc(100vh-40px)] sm:w-[420px] sm:rounded-card"
         >
-          {/* Card Header */}
-          <div className="p-3 sm:p-3.5 bg-[#17171C] border-b border-[#2B2B31] flex items-center justify-between">
-            <div>
-              <span className="text-[8.5px] sm:text-[9px] tracking-[0.16em] text-[#9A9A92] uppercase font-medium block">
-                DOSSIER DE OBJETIVO CÓSMICO
+          <header className="flex items-start justify-between gap-unit-4 border-b border-outline-variant pb-unit-4">
+            <div className="flex flex-col gap-unit-1">
+              <span className="font-mono text-mono-sm text-on-surface-variant">
+                {CATEGORY_LABELS[selectedTarget.category].title} · {selectedTarget.constellation}
               </span>
-              <h3 className="text-[#F1F0E1] text-xs font-bold uppercase tracking-wide truncate max-w-[220px] sm:max-w-[240px]">
+              <h2 id="dossier-title" className="font-headline text-headline-lg text-on-surface">
                 {selectedTarget.name}
-              </h3>
+              </h2>
             </div>
-
             <button
+              type="button"
               onClick={returnToFreeFlight}
-              className="p-1.5 bg-transparent hover:bg-[#101015] text-[#9A9A92] hover:text-[#F1F0E1] transition-colors cursor-pointer border border-[#2B2B31]"
-              title="Volver a Modo Observatorio 360°"
+              aria-label="Cerrar dossier"
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-outline-variant bg-surface-container-high text-on-surface-variant transition-colors duration-150 ease-out hover:text-on-surface"
             >
-              <X className="w-3.5 h-3.5" />
+              <X className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>
-          </div>
+          </header>
 
-          {/* Dossier Content */}
-          <div className="p-3 sm:p-3.5 space-y-3 max-h-[calc(100vh-140px)] overflow-y-auto">
-            {/* Category and Constellation Badges */}
-            <div className="flex items-center justify-between">
-              <span className={`text-[9px] sm:text-[9.5px] uppercase tracking-wider px-2 py-0.5 border ${CATEGORY_LABELS[selectedTarget.category].badge}`}>
-                {CATEGORY_LABELS[selectedTarget.category].label}
-              </span>
-              <span className="text-[9.5px] sm:text-[10px] uppercase tracking-wider text-[#9A9A92]">
-                {selectedTarget.constellation}
-              </span>
-            </div>
-
-            {/* Astrophysical Telemetry Grid */}
-            <div className="grid grid-cols-2 gap-2 text-xs">
-              <div className="p-2 border border-[#2B2B31] bg-[#101015]">
-                <span className="text-[8.5px] text-[#9A9A92] uppercase tracking-[0.14em] block">
-                  Distancia
-                </span>
-                <span className="text-[#F1F0E1] font-medium text-[11px] tabular-nums uppercase">
+          <div className="flex flex-col gap-unit-5 overflow-y-auto">
+            {/* Métricas clave */}
+            <div className="grid grid-cols-3 gap-unit-3">
+              <div className="flex flex-col gap-unit-1 rounded-control border border-outline-variant bg-surface-container-low p-unit-3">
+                <span className="text-body-sm text-on-surface-variant">Distancia</span>
+                <span className="font-mono text-mono-md text-on-surface tabular-nums">
                   {selectedTarget.distance}
                 </span>
               </div>
-              <div className="p-2 border border-[#2B2B31] bg-[#101015]">
-                <span className="text-[8.5px] text-[#9A9A92] uppercase tracking-[0.14em] block">
-                  Redshift (z)
-                </span>
-                <span className="text-[#F1F0E1] font-medium text-[11px] tabular-nums">
+              <div className="flex flex-col gap-unit-1 rounded-control border border-outline-variant bg-surface-container-low p-unit-3">
+                <span className="text-body-sm text-on-surface-variant">Redshift</span>
+                <span className="font-mono text-mono-md text-on-surface tabular-nums">
                   {selectedTarget.redshift || "z = 0.000"}
                 </span>
               </div>
-              <div className="p-2 border border-[#2B2B31] bg-[#101015] col-span-2">
-                <span className="text-[8.5px] text-[#9A9A92] uppercase tracking-[0.14em] block">
-                  Sensor / Observatorio Líder
-                </span>
-                <span className="text-[#F1F0E1] font-medium text-[11px] uppercase">
+              <div className="flex flex-col gap-unit-1 rounded-control border border-outline-variant bg-surface-container-low p-unit-3">
+                <span className="text-body-sm text-on-surface-variant">Sensor líder</span>
+                <span className="font-mono text-mono-md text-on-surface">
                   {selectedTarget.spectroscopy.primarySensor}
                 </span>
               </div>
             </div>
 
-            {/* Scientific Description */}
-            <div className="space-y-1">
-              <span className="text-[8.5px] text-[#9A9A92] uppercase tracking-[0.14em] block">
-                Dossier Científico
-              </span>
-              <p className="text-[10.5px] sm:text-[11px] text-[#F1F0E1]/80 leading-relaxed p-2 sm:p-2.5 border border-[#2B2B31] bg-[#101015] uppercase">
+            {/* Descripción científica */}
+            <section className="flex flex-col gap-unit-2">
+              <h3 className="font-title text-title-md text-on-surface">Descripción científica</h3>
+              <p className="text-body-md text-pretty text-on-surface-variant">
                 {selectedTarget.description}
               </p>
-            </div>
+            </section>
 
-            {/* Detected Chemical Elements Tags */}
-            <div className="space-y-1.5">
-              <span className="text-[8.5px] text-[#9A9A92] uppercase tracking-[0.14em] flex items-center gap-1">
-                <Atom className="w-3 h-3 text-[#9A9A92]" />
-                <span>Firmas Espectroscópicas Detectadas</span>
-              </span>
-              <div className="flex flex-wrap gap-1">
+            {/* Firmas espectroscópicas */}
+            <section className="flex flex-col gap-unit-3">
+              <h3 className="flex items-center gap-unit-2 font-title text-title-md text-on-surface">
+                <Atom className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
+                Firmas espectroscópicas
+              </h3>
+              <div className="flex flex-col gap-unit-2">
                 {selectedTarget.spectroscopy.detectedElements.map((elem) => (
-                  <span
+                  <div
                     key={elem}
-                    className="px-2 py-0.5 text-[9px] sm:text-[9.5px] bg-[#101015] text-[#F1F0E1] border border-[#2B2B31]"
+                    className="flex items-center justify-between gap-unit-3 rounded-control border border-outline-variant bg-surface-container-low px-unit-3 py-unit-2"
                   >
-                    {elem}
-                  </span>
+                    <span className="font-mono text-mono-md text-on-surface">{elem}</span>
+                    <span className="shrink-0 font-mono text-mono-sm text-on-surface-variant">
+                      Detectada
+                    </span>
+                  </div>
                 ))}
               </div>
-            </div>
-
-            {/* Action Buttons inside Card */}
-            <div className="pt-2 flex flex-col gap-1.5 border-t border-[#2B2B31]">
-              <button
-                onClick={() => setCatalogOpen(true)}
-                className="w-full py-2 px-3 bg-[#506385] text-[#F1F0E1] text-[10.5px] sm:text-[11px] uppercase tracking-[0.12em] font-medium transition-colors flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Compass className="w-3.5 h-3.5" />
-                <span>Explorar Otros Objetos</span>
-              </button>
-
-              <button
-                onClick={returnToFreeFlight}
-                className="w-full py-1.5 px-3 bg-transparent hover:bg-[#101015] text-[#9A9A92] hover:text-[#F1F0E1] text-[9.5px] sm:text-[10px] uppercase tracking-[0.12em] border border-[#2B2B31] transition-colors flex items-center justify-center gap-1 cursor-pointer"
-              >
-                <span>Volver a Observatorio 360°</span>
-                <ArrowRight className="w-3 h-3" />
-              </button>
-            </div>
+            </section>
           </div>
+
+          <footer className="flex flex-col gap-unit-2 border-t border-outline-variant pt-unit-4">
+            <Button
+              type="button"
+              variant="primary"
+              onClick={() => setCatalogOpen(true)}
+              className="w-full"
+            >
+              <Compass className="h-[18px] w-[18px]" aria-hidden="true" />
+              Explorar otros objetos
+            </Button>
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={returnToFreeFlight}
+              className="w-full"
+            >
+              <ArrowRight className="h-[18px] w-[18px] rotate-180" aria-hidden="true" />
+              Volver al observatorio
+            </Button>
+          </footer>
         </aside>
       )}
     </>
