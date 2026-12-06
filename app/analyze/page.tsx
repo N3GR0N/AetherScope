@@ -108,14 +108,10 @@ function LaboratoryContent() {
     });
   };
 
-  // Spectral layer states
-  const [activePrimaryFilter, setActivePrimaryFilter] = useState<SpectralFilterOption>(
-    LABORATORY_SPECTRAL_FILTERS[0] // DSS2 Optical visible base
+  // Single-select spectral filter state
+  const [activeFilter, setActiveFilter] = useState<SpectralFilterOption>(
+    LABORATORY_SPECTRAL_FILTERS[0] // DSS2 Optical visible
   );
-  const [activeOverlayFilter, setActiveOverlayFilter] = useState<SpectralFilterOption | null>(
-    LABORATORY_SPECTRAL_FILTERS[1] // JWST Deep Infrared overlay default
-  );
-  const [blendOpacity, setBlendOpacity] = useState<number>(0.65);
 
   // Filter processing feedback states
   const [, startTransition] = useTransition();
@@ -246,18 +242,12 @@ function LaboratoryContent() {
   // Si state es 'none', NO ejecutar la inferencia atribuida a un objeto (pasa null)
   const targetForAnalysis = activeState === "none" ? null : identifiedTarget;
 
-  // Run dynamic chemical/physical analysis based on active filters & identified target
-  const activeFilterIds = useMemo(() => {
-    const ids = [activePrimaryFilter.id];
-    if (activeOverlayFilter && blendOpacity > 0.05) {
-      ids.push(activeOverlayFilter.id);
-    }
-    return ids;
-  }, [activePrimaryFilter, activeOverlayFilter, blendOpacity]);
+  // Run dynamic chemical/physical analysis based on active filter & identified target
+  const activeFilterIds = useMemo(() => [activeFilter.id], [activeFilter]);
 
   const analysis = useMemo(
-    () => runAstrophysicalAnalysis(activeFilterIds, targetForAnalysis, blendOpacity),
-    [activeFilterIds, targetForAnalysis, blendOpacity]
+    () => runAstrophysicalAnalysis(activeFilterIds, targetForAnalysis, 1),
+    [activeFilterIds, targetForAnalysis]
   );
 
   const coords = formatCoordinates(raParam, decParam);
@@ -270,23 +260,13 @@ function LaboratoryContent() {
   };
 
   const handleApplyFilter = (filter: SpectralFilterOption) => {
-    if (processingFilterId) return;
-
-    const isPrimary = activePrimaryFilter.id === filter.id;
-    const isOverlay = activeOverlayFilter?.id === filter.id;
+    if (processingFilterId || activeFilter.id === filter.id) return;
 
     setProcessingFilterId(filter.id);
     setIsProcessingFilter(true);
 
     startTransition(() => {
-      if (isPrimary) {
-        // Already base layer
-      } else if (isOverlay) {
-        setActivePrimaryFilter(filter);
-        setActiveOverlayFilter(activePrimaryFilter);
-      } else {
-        setActiveOverlayFilter(filter);
-      }
+      setActiveFilter(filter);
 
       setTimeout(() => {
         setIsProcessingFilter(false);
@@ -297,15 +277,23 @@ function LaboratoryContent() {
     });
   };
 
+  // Partial-coverage surveys (JWST, Chandra) keep full-sky DSS2 underneath internally
+  const isPartialCoverageFilter = activeFilter.id === "jwst" || activeFilter.id === "chandra";
+
   const primarySurveyProp = useMemo(
-    () => spectralFilterToSurvey(activePrimaryFilter),
-    [activePrimaryFilter]
+    () =>
+      spectralFilterToSurvey(
+        isPartialCoverageFilter ? LABORATORY_SPECTRAL_FILTERS[0] : activeFilter
+      ),
+    [activeFilter, isPartialCoverageFilter]
   );
 
   const secondarySurveyProp = useMemo(
-    () => (activeOverlayFilter ? spectralFilterToSurvey(activeOverlayFilter) : undefined),
-    [activeOverlayFilter]
+    () => (isPartialCoverageFilter ? spectralFilterToSurvey(activeFilter) : undefined),
+    [activeFilter, isPartialCoverageFilter]
   );
+
+  const overlayBlendOpacity = isPartialCoverageFilter ? 1 : 0;
 
   // ─── PARTE B: BITÁCORA DE MISIÓN DESACOPLADA ───
   const { user } = useAuth();
@@ -692,7 +680,7 @@ function LaboratoryContent() {
                   initialFov={fovParam}
                   primarySurvey={primarySurveyProp}
                   secondarySurvey={secondarySurveyProp}
-                  blendOpacity={blendOpacity}
+                  blendOpacity={overlayBlendOpacity}
                   interactive={false}
                 />
               </div>
@@ -711,60 +699,27 @@ function LaboratoryContent() {
 
                   <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
                     {LABORATORY_SPECTRAL_FILTERS.map((filter) => {
-                      const isPrimary = activePrimaryFilter.id === filter.id;
-                      const isOverlay = activeOverlayFilter?.id === filter.id;
+                      const isActive = activeFilter.id === filter.id;
                       const isBeingProcessed = processingFilterId === filter.id;
 
                       return (
                         <button
                           key={filter.id}
                           disabled={isProcessingFilter}
+                          aria-pressed={isActive}
                           onClick={() => handleApplyFilter(filter)}
                           className={`px-2 py-1 sm:px-3 sm:py-1.5 text-[10px] sm:text-[11px] uppercase tracking-wider font-medium flex items-center gap-1.5 sm:gap-2 border transition-colors cursor-pointer ${
                             isBeingProcessed
                               ? "bg-[#506385]/50 border-[#506385] text-[#F1F0E1]"
-                              : isPrimary
+                              : isActive
                               ? "bg-[#F1F0E1] text-[#101015] border-[#F1F0E1] font-bold"
-                              : isOverlay
-                              ? "bg-[#506385] text-[#F1F0E1] border-[#506385] font-bold"
                               : "bg-[#17171C] text-[#F1F0E1] border-[#3A3A42] hover:bg-[#1A1A1F]"
                           }`}
                         >
                           <span>{filter.shortLabel}</span>
-                          {isPrimary ? (
-                            <span className="px-1 py-0.2 bg-[#101015] text-[#F1F0E1] text-[8.5px] sm:text-[9px] font-bold">
-                              BASE
-                            </span>
-                          ) : isOverlay ? (
-                            <span className="px-1 py-0.2 bg-[#F1F0E1] text-[#101015] text-[8.5px] sm:text-[9px] font-bold">
-                              CAPA
-                            </span>
-                          ) : null}
                         </button>
                       );
                     })}
-                  </div>
-
-                  {/* Spectral Blend Opacity Slider */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-1.5 sm:gap-4 pt-2 border-t border-[#2B2B31]">
-                    <span className="text-[9.5px] sm:text-[10px] uppercase tracking-wider text-[#F1F0E1]">
-                      MEZCLA MULTIESPECTRAL ({activeOverlayFilter ? activeOverlayFilter.shortLabel : "SIN CAPA"})
-                    </span>
-
-                    <div className="flex items-center gap-2.5 sm:gap-3 w-full sm:flex-1 sm:max-w-sm">
-                      <input
-                        type="range"
-                        min="0"
-                        max="1"
-                        step="0.02"
-                        value={blendOpacity}
-                        onChange={(e) => setBlendOpacity(parseFloat(e.target.value))}
-                        className="w-full accent-[#F1F0E1] cursor-pointer h-1.5 bg-[#2B2B31]"
-                      />
-                      <span className="text-[18px] sm:text-[20px] font-bold text-[#F1F0E1] tabular-nums w-12 text-right">
-                        {Math.round(blendOpacity * 100)}%
-                      </span>
-                    </div>
                   </div>
                 </div>
               </div>
