@@ -8,11 +8,18 @@ import {
   TARGET_ANALYSIS_ZOOM_FOV_DEG,
 } from "@/lib/astronomy/coordinates";
 import { matchLocalDossierCapture } from "@/lib/astronomy/crossmatch";
-import { ArrowUpRight, Search, Loader2 } from "lucide-react";
+import { Microscope, Search } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { Button } from "@/components/ui/Button";
+import { cn } from "@/lib/utils/cn";
 
-export default function CaptureZoneButton() {
+interface CaptureZoneButtonProps {
+  /** Dentro del contenedor inferior compartido: deja de posicionarse solo. */
+  embedded?: boolean;
+}
+
+export default function CaptureZoneButton({ embedded = false }: CaptureZoneButtonProps) {
   const router = useRouter();
   const space = useSpace();
   const { currentRa, currentDec, currentFov, getAladinInstance, setFovPreset } = space;
@@ -32,8 +39,15 @@ export default function CaptureZoneButton() {
       })
     : null;
   const localMatch = localMatchResult?.object ?? null;
-  const matchState = localMatchResult?.state ?? 'none';
+  const matchState = localMatchResult?.state ?? "none";
   const coords = formatCoordinates(currentRa, currentDec);
+
+  const objectLabel =
+    matchState === "inside" && localMatch
+      ? localMatch.name
+      : matchState === "edge" && localMatch
+      ? `Borde de ${localMatch.name}`
+      : "Sector enfocado";
 
   const handleCapture = () => {
     if (!isZoomSufficient) return;
@@ -84,85 +98,84 @@ export default function CaptureZoneButton() {
 
   return (
     <aside
-      aria-label="Zona de Análisis Espectral"
-      className="fixed bottom-3 left-2.5 right-2.5 sm:left-auto sm:right-5 sm:bottom-5 z-30 pointer-events-auto flex flex-col gap-2 w-auto sm:w-[420px] max-w-[calc(100vw-1.25rem)] font-[family-name:var(--font-proto)] select-none"
+      aria-label="Control de captura y análisis"
+      className={cn(
+        "pointer-events-auto flex select-none flex-col gap-unit-2",
+        embedded ? "relative w-full sm:w-[420px]" : "fixed bottom-unit-5 right-unit-5 z-30 w-[420px]"
+      )}
     >
-      {/* ── CARD 1: CAMPO MUY AMPLIO (Aviso en --accent) ── */}
+      {/* Aviso de campo amplio */}
       {!isZoomSufficient && (
-        <div className="bg-[#506385] border border-[#506385] px-3 py-2 sm:px-3.5 sm:py-2.5 flex items-center justify-between gap-2 shadow-lg">
-          <span className="text-[9.5px] sm:text-[11px] uppercase tracking-[0.05em] sm:tracking-[0.06em] text-[#F1F0E1] leading-tight flex-1">
-            CAMPO MUY AMPLIO ({currentFovFormatted.rawText}). ACERCÁ A ≤ {thresholdFovFormatted.rawText} PARA ANALIZAR
+        <div className="flex items-center justify-between gap-unit-3 rounded-card border border-outline-variant bg-surface-container/90 px-unit-4 py-unit-3 backdrop-blur-md">
+          <span className="flex-1 text-body-sm leading-tight text-on-surface">
+            Campo muy amplio ({currentFovFormatted.rawText}). Acercá a ≤{" "}
+            {thresholdFovFormatted.rawText} para analizar.
           </span>
-          <button
+          <Button
+            type="button"
+            variant="secondary"
+            size="sm"
             onClick={handleAssistiveZoom}
-            className="bg-[#F1F0E1] text-[#101015] px-2 py-1 sm:px-2.5 sm:py-1 text-[9.5px] sm:text-[10px] uppercase font-bold tracking-[0.1em] flex items-center gap-1.5 shrink-0 hover:opacity-90 active:scale-95 transition-all cursor-pointer"
             title="Aproximar cámara automáticamente"
           >
-            <Search className="w-3 h-3 text-[#101015]" strokeWidth={2.5} />
-            <span>APROXIMAR</span>
-          </button>
+            <Search className="h-4 w-4" aria-hidden="true" />
+            Aproximar
+          </Button>
         </div>
       )}
 
-      {/* ── CARD 2: CTA PRINCIPAL DE ANÁLISIS EN --BEIGE ── */}
-      <div
-        onClick={isZoomSufficient ? handleCapture : handleAssistiveZoom}
-        className={`bg-[#B7B6A8] text-[#101015] border border-[#B7B6A8] p-3.5 sm:p-4 flex flex-col justify-between gap-2.5 sm:gap-3 transition-opacity shadow-xl cursor-pointer ${
-          isScanning ? "opacity-75 cursor-wait" : "hover:opacity-98"
-        }`}
-        title={
-          isZoomSufficient
-            ? "Analizar e investigar sector enfocado en el Laboratorio Astrofísico"
-            : "Haz clic para aproximar la cámara automáticamente al sector específico"
-        }
-      >
-        {/* Top telemetry row */}
-        <div className="flex items-center justify-between text-[9px] sm:text-[9.5px] uppercase tracking-[0.12em] text-[#101015]/75">
-          <span className="font-semibold">ANÁLISIS ESPECTRAL</span>
-          <span className="truncate max-w-[170px] sm:max-w-none text-right">
-            {isZoomSufficient
-              ? matchState === 'inside' && localMatch
-                ? `${localMatch.name} · ENFOCADO`
-                : matchState === 'edge' && localMatch
-                ? `BORDE DE ${localMatch.name}`
-                : "SECTOR ENFOCADO"
-              : `BLOQUEADO · FOV > ${thresholdFovFormatted.rawText}`}
+      {/* Panel de análisis */}
+      <div className="flex flex-col gap-unit-3 rounded-card border border-outline-variant bg-surface-container/90 p-unit-4 backdrop-blur-md">
+        <div className="flex items-center justify-between gap-unit-2">
+          <span className="text-body-sm text-on-surface-variant">Objeto en retícula</span>
+          <span className="truncate font-mono text-mono-sm text-on-surface tabular-nums">
+            {isZoomSufficient ? objectLabel : `FOV > ${thresholdFovFormatted.rawText}`}
           </span>
         </div>
 
-        {/* Main CTA Title */}
-        <div className="flex items-baseline justify-between gap-2">
-          <h2 className="text-[18px] xs:text-[20px] sm:text-[23px] font-bold text-[#101015] uppercase tracking-wide leading-none truncate">
-            {isScanning ? (
-              <span className="flex items-center gap-2">
-                <Loader2 className="w-4 h-4 sm:w-5 sm:h-5 animate-spin text-[#101015]" />
-                <span>INICIANDO ANÁLISIS...</span>
-              </span>
-            ) : isZoomSufficient ? (
-              localMatch ? `ANALIZAR ${localMatch.name.toUpperCase()}` : "ANALIZAR SECTOR"
-            ) : (
-              "ACERCAR PARA ANALIZAR"
-            )}
-          </h2>
-        </div>
+        <p className="text-body-sm text-on-surface-variant">
+          {isZoomSufficient
+            ? "Campo enfocado (≤ 2°). Listo para captura espectroscópica."
+            : "Campo demasiado amplio. Acercá el mapa para capturar el sector."}
+        </p>
 
-        {/* Bottom coordinate readout & circular action button */}
-        <div className="flex items-center justify-between pt-1 border-t border-[#101015]/15">
-          <span className="text-[10px] sm:text-[11px] text-[#101015]/85 tabular-nums font-medium tracking-tight">
+        <Button
+          type="button"
+          variant={isZoomSufficient ? "primary" : "secondary"}
+          size="md"
+          className="w-full"
+          onClick={isZoomSufficient ? handleCapture : handleAssistiveZoom}
+          isLoading={isScanning}
+          title={
+            isZoomSufficient
+              ? "Analizar e investigar sector enfocado en el Laboratorio Astrofísico"
+              : "Aproximar la cámara automáticamente al sector específico"
+          }
+        >
+          {!isScanning &&
+            (isZoomSufficient ? (
+              <Microscope className="h-[18px] w-[18px]" aria-hidden="true" />
+            ) : (
+              <Search className="h-4 w-4" aria-hidden="true" />
+            ))}
+          <span className="truncate">
+            {isScanning
+              ? "Iniciando análisis…"
+              : isZoomSufficient
+              ? localMatch
+                ? `Analizar ${localMatch.name}`
+                : "Analizar sector"
+              : "Acercar para analizar"}
+          </span>
+        </Button>
+
+        <div className="flex items-center justify-between gap-unit-2 border-t border-outline-variant pt-unit-2">
+          <span className="truncate font-mono text-mono-sm text-on-surface-variant tabular-nums">
             {coords.raHms} · {coords.decDms}
           </span>
-
-          <button
-            disabled={isScanning}
-            className="w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#101015] text-[#F1F0E1] flex items-center justify-center hover:scale-105 active:scale-95 transition-all shrink-0 cursor-pointer"
-            title={isZoomSufficient ? "Entrar al laboratorio" : "Aproximar"}
-          >
-            {isScanning ? (
-              <Loader2 className="w-3.5 h-3.5 sm:w-4 sm:h-4 animate-spin text-[#F1F0E1]" />
-            ) : (
-              <ArrowUpRight className="w-3.5 h-3.5 sm:w-4 sm:h-4 text-[#F1F0E1]" strokeWidth={2.5} />
-            )}
-          </button>
+          <span className="shrink-0 font-mono text-mono-sm text-on-surface tabular-nums">
+            {currentFovFormatted.rawText}
+          </span>
         </div>
       </div>
     </aside>

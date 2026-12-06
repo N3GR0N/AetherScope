@@ -27,13 +27,13 @@ function AetherScopeMainViewport({
   const { cdsState, lastCheckedTime } = useCdsRecovery();
 
   return (
-    <main className="relative w-screen h-screen overflow-hidden bg-[#101015] select-none">
+    <main className="relative h-screen w-screen overflow-hidden bg-surface select-none">
       {/* 1. HeaderBar: siempre visible */}
-      <HeaderBar />
+      <HeaderBar cdsState={cdsState} />
 
       {/* 2. Área Central: según estado del CDS (down, ok, checking) */}
       {cdsState === "down" ? (
-        <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#101015]">
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-surface p-unit-4">
           <CdsDownCard lastCheckedTime={lastCheckedTime} />
         </div>
       ) : cdsState === "ok" ? (
@@ -46,12 +46,15 @@ function AetherScopeMainViewport({
           />
           {/* HUD táctico: solo visible con mapa activo */}
           <PrecisionCrosshair />
-          <CoordinateOverlay />
-          <CaptureZoneButton />
+          {/* Telemetría y captura: apiladas en móvil, a los extremos en escritorio */}
+          <div className="pointer-events-none absolute inset-x-unit-3 bottom-unit-3 z-30 flex flex-col gap-unit-2 sm:inset-x-unit-5 sm:bottom-unit-5 sm:flex-row sm:items-end sm:justify-between">
+            <CoordinateOverlay embedded />
+            <CaptureZoneButton embedded />
+          </div>
         </>
       ) : (
-        /* Estado 'checking': pantalla de carga táctica sin montar visor (aparece tras delay para evitar parpadeo) */
-        <div className="absolute inset-0 z-20 flex items-center justify-center p-4 bg-[#101015]">
+        /* Estado 'checking': pantalla de carga táctica sin montar visor */
+        <div className="absolute inset-0 z-20 flex items-center justify-center bg-surface p-unit-4">
           <CdsCheckingCard />
         </div>
       )}
@@ -94,10 +97,10 @@ export default function AetherScopePage() {
   return (
     <Suspense
       fallback={
-        <div className="w-screen h-screen bg-[#101015] flex flex-col items-center justify-center text-[#F1F0E1] space-y-4 font-[family-name:var(--font-proto)]">
-          <div className="w-8 h-8 border-2 border-[#506385] border-t-[#F1F0E1] rounded-full animate-spin" />
-          <p className="text-xs uppercase tracking-[0.2em] text-[#9A9A92]">
-            CALIBRANDO INSTRUMENTAL ESPACIAL...
+        <div className="flex h-screen w-screen flex-col items-center justify-center gap-unit-4 bg-surface">
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-outline-variant border-t-primary" />
+          <p className="font-mono text-mono-sm text-on-surface-variant">
+            Calibrando instrumental espacial…
           </p>
         </div>
       }
