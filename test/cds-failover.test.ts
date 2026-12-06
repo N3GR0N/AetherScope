@@ -644,13 +644,10 @@ describe('Resiliencia y Failover ante Degradación de CDS Estrasburgo', () => {
     });
 
     it('NEXT_PUBLIC_FORCE_CDS_OK=1 fuerza estado ok solo en entornos que no son production', async () => {
-      const originalEnv = process.env.NODE_ENV;
-      const originalForced = process.env.NEXT_PUBLIC_FORCE_CDS_OK;
-
       try {
         // En entorno de testing / desarrollo con flag activada
-        process.env.NODE_ENV = 'development';
-        process.env.NEXT_PUBLIC_FORCE_CDS_OK = '1';
+        vi.stubEnv('NODE_ENV', 'development');
+        vi.stubEnv('NEXT_PUBLIC_FORCE_CDS_OK', '1');
         expect(isCdsForcedOkInDev()).toBe(true);
 
         _resetRecoveryManagerForTests();
@@ -665,16 +662,11 @@ describe('Resiliencia y Failover ante Degradación de CDS Estrasburgo', () => {
         expect(response.headers.get('X-Dev-Forced')).toBe('1');
 
         // En producción la variable de entorno es estrictamente ignorada
-        process.env.NODE_ENV = 'production';
-        process.env.NEXT_PUBLIC_FORCE_CDS_OK = '1';
+        vi.stubEnv('NODE_ENV', 'production');
+        vi.stubEnv('NEXT_PUBLIC_FORCE_CDS_OK', '1');
         expect(isCdsForcedOkInDev()).toBe(false);
       } finally {
-        process.env.NODE_ENV = originalEnv;
-        if (originalForced !== undefined) {
-          process.env.NEXT_PUBLIC_FORCE_CDS_OK = originalForced;
-        } else {
-          delete process.env.NEXT_PUBLIC_FORCE_CDS_OK;
-        }
+        vi.unstubAllEnvs();
       }
     });
 

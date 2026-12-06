@@ -74,7 +74,7 @@ export default function PrecisionCrosshair(props: PrecisionCrosshairProps = {}) 
 
         <div
           suppressHydrationWarning
-          className="absolute -bottom-unit-7 rounded-sm border border-outline-variant bg-surface-container/85 px-unit-2 py-unit-1 backdrop-blur-md"
+          className="absolute top-full mt-unit-2 rounded-sm border border-outline-variant bg-surface-container/85 px-unit-2 py-unit-1 backdrop-blur-md"
         >
           <span className="font-mono text-mono-sm text-on-surface tabular-nums">
             {label || `Ø ${fovInfo.rawText}`}

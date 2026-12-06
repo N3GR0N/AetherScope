@@ -55,8 +55,7 @@ export default function CoordinateOverlay(props: CoordinateOverlayProps = {}) {
             {coords.raHms} {coords.decDms}
           </span>
           <span className="shrink-0 font-mono text-mono-sm text-on-surface tabular-nums">
-            {fovNumber}
-            {fovUnit}
+            {fovNumber} {fovUnit}
           </span>
         </span>
         <span className="ml-unit-2 flex shrink-0 items-center gap-unit-1 font-label text-label-sm text-on-surface-variant">
@@ -107,7 +106,7 @@ export default function CoordinateOverlay(props: CoordinateOverlayProps = {}) {
         </section>
 
         {/* Tarjeta del telescopio activo */}
-        <article className="hidden w-full flex-col gap-unit-2 rounded-card border border-outline-variant bg-surface-container/85 p-unit-4 backdrop-blur-md sm:flex sm:w-64">
+        <article className="hidden w-full flex-col gap-unit-2 rounded-card border border-outline-variant bg-surface-container/85 p-unit-4 backdrop-blur-md sm:flex">
           <div className="flex items-baseline justify-between gap-unit-2">
             <h2 className="font-title text-title-md text-on-surface">Telescopio activo</h2>
             <span className="font-mono text-mono-sm text-on-surface-variant tabular-nums">

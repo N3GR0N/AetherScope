@@ -588,7 +588,7 @@ function LaboratoryContent() {
       <Link
         href="/profile"
         title={`Operador: ${user.email} (Ir a tu perfil)`}
-        className="inline-flex h-9 min-w-0 items-center gap-unit-2 rounded-control border border-outline-variant bg-surface-container/85 px-unit-3 text-on-surface backdrop-blur-md transition-colors duration-150 ease-out hover:bg-surface-container-high"
+        className="inline-flex h-9 max-sm:h-11 min-w-0 items-center gap-unit-2 rounded-control border border-outline-variant bg-surface-container/85 px-unit-3 text-on-surface backdrop-blur-md transition-colors duration-150 ease-out hover:bg-surface-container-high"
       >
         <User className="h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
         <span className="max-w-[80px] truncate font-label text-label-md sm:max-w-[120px]">

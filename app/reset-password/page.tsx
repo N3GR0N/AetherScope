@@ -288,7 +288,7 @@ function ResetPasswordContent() {
 
         <Link
           href="/"
-          className="inline-flex h-9 items-center gap-unit-2 rounded-control border border-outline-variant px-unit-3 font-label text-label-md text-on-surface transition-colors duration-150 ease-out hover:bg-surface-container-high"
+          className="inline-flex h-9 max-sm:h-11 items-center gap-unit-2 rounded-control border border-outline-variant px-unit-3 font-label text-label-md text-on-surface transition-colors duration-150 ease-out hover:bg-surface-container-high"
         >
           <ArrowLeft className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
           Ir al mapa
@@ -408,7 +408,7 @@ function ResetPasswordContent() {
 
               <Link
                 href="/profile"
-                className="inline-flex h-9 items-center gap-unit-2 rounded-control border border-primary bg-primary px-unit-4 font-label text-label-md text-on-primary transition-opacity duration-150 ease-out hover:opacity-90"
+                className="inline-flex h-9 max-sm:h-11 items-center gap-unit-2 rounded-control border border-primary bg-primary px-unit-4 font-label text-label-md text-on-primary transition-opacity duration-150 ease-out hover:opacity-90"
               >
                 <User className="h-4 w-4" aria-hidden="true" />
                 Ir a mi perfil

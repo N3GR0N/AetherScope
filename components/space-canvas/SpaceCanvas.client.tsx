@@ -422,6 +422,9 @@ export default function SpaceCanvas(props: SpaceCanvasProps = {}) {
         container.innerHTML = "";
       }
     };
+    // Inicialización única de la instancia WebGL por retryCount/containerId;
+    // las actualizaciones dinámicas (surveys, blend, grid) tienen sus propios useEffect.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [retryCount, containerId]);
 
   // Synchronize primary survey changes dynamically

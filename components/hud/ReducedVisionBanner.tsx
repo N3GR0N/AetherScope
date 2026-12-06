@@ -35,7 +35,7 @@ export default function ReducedVisionBanner({ visible, className }: ReducedVisio
         type="button"
         onClick={() => setDismissed(true)}
         aria-label="Descartar aviso"
-        className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-sm text-on-surface-variant transition-colors duration-150 ease-out hover:text-on-surface"
+        className="inline-flex h-7 w-7 max-sm:h-11 max-sm:w-11 shrink-0 items-center justify-center rounded-sm text-on-surface-variant transition-colors duration-150 ease-out hover:text-on-surface"
       >
         <X className="h-4 w-4" aria-hidden="true" />
       </button>

@@ -240,7 +240,7 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
           <Link
             href="/profile"
             onClick={onClose}
-            className="inline-flex h-9 w-full items-center justify-center gap-unit-2 rounded-control border border-primary bg-primary px-unit-4 font-label text-label-md text-on-primary transition-opacity duration-150 ease-out hover:opacity-90"
+            className="inline-flex h-9 max-sm:h-11 w-full items-center justify-center gap-unit-2 rounded-control border border-primary bg-primary px-unit-4 font-label text-label-md text-on-primary transition-opacity duration-150 ease-out hover:opacity-90"
           >
             <User className="h-4 w-4" aria-hidden="true" />
             Ir a mi perfil y bitácora

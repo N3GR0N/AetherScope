@@ -128,7 +128,7 @@ export default function DossierDrawer() {
               type="button"
               onClick={returnToFreeFlight}
               aria-label="Cerrar dossier"
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-control border border-outline-variant bg-surface-container-high text-on-surface-variant transition-colors duration-150 ease-out hover:text-on-surface"
+              className="inline-flex h-8 w-8 max-sm:h-11 max-sm:w-11 shrink-0 items-center justify-center rounded-control border border-outline-variant bg-surface-container-high text-on-surface-variant transition-colors duration-150 ease-out hover:text-on-surface"
             >
               <X className="h-[18px] w-[18px]" aria-hidden="true" />
             </button>

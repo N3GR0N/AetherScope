@@ -109,7 +109,7 @@ export function Modal({
                 onClick={onClose}
                 disabled={closeDisabled}
                 aria-label="Cerrar modal"
-                className="inline-flex h-8 w-8 items-center justify-center rounded-control border border-outline-variant bg-surface-container-high text-on-surface-variant transition-colors duration-150 ease-out hover:text-on-surface disabled:opacity-40"
+                className="inline-flex h-8 w-8 max-sm:h-11 max-sm:w-11 items-center justify-center rounded-control border border-outline-variant bg-surface-container-high text-on-surface-variant transition-colors duration-150 ease-out hover:text-on-surface disabled:opacity-40"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

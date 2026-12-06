@@ -40,7 +40,7 @@ function ToolButton({ active, label, onClick, icon, title }: ToolButtonProps) {
       aria-pressed={active}
       title={title}
       className={cn(
-        "inline-flex items-center justify-center gap-unit-2 whitespace-nowrap rounded-full px-unit-3 py-unit-1 font-label text-label-sm transition-colors duration-150 ease-out",
+        "inline-flex items-center justify-center gap-unit-2 whitespace-nowrap rounded-full px-unit-3 py-unit-1 max-md:min-h-11 font-label text-label-sm transition-colors duration-150 ease-out",
         active
           ? "bg-primary text-on-primary"
           : "text-on-surface-variant hover:text-on-surface"
@@ -93,7 +93,7 @@ export default function HeaderBar(props: HeaderBarProps = {}) {
       className="inline-flex items-center gap-unit-2 rounded-control border border-outline-variant bg-surface-container/85 px-unit-3 py-unit-2 text-on-surface backdrop-blur-md transition-colors duration-150 ease-out hover:bg-surface-container-high"
     >
       <UserIcon className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
-      <span className="max-w-[80px] truncate font-label text-label-md sm:max-w-[120px]">
+      <span className="max-w-[80px] max-sm:max-w-[56px] truncate font-label text-label-md sm:max-w-[120px]">
         {getDisplayName(user)}
       </span>
     </Link>
@@ -149,14 +149,16 @@ export default function HeaderBar(props: HeaderBarProps = {}) {
 
           {/* Fuente de datos, identidad y pantalla completa */}
           <div className="pointer-events-auto flex items-center gap-unit-2">
-            <DataSourceIndicator cdsState={cdsState} className="hidden sm:inline-flex" />
+            <span className="hidden sm:inline-flex">
+              <DataSourceIndicator cdsState={cdsState} />
+            </span>
             {identity}
             <button
               type="button"
               onClick={toggleFullscreen}
               aria-label={isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
               title={isFullscreen ? "Salir de pantalla completa" : "Pantalla completa"}
-              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-outline-variant bg-surface-container/85 text-on-surface-variant backdrop-blur-md transition-colors duration-150 ease-out hover:text-on-surface hover:bg-surface-container-high"
+              className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-control border border-outline-variant bg-surface-container/85 text-on-surface-variant backdrop-blur-md transition-colors duration-150 ease-out hover:text-on-surface hover:bg-surface-container-high max-sm:hidden"
             >
               {isFullscreen ? (
                 <Minimize2 className="h-[18px] w-[18px]" aria-hidden="true" />
