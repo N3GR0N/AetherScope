@@ -530,13 +530,6 @@ export default function ProfilePage() {
                 <span className="text-xs font-mono text-[#F1F0E1] break-all">{user.email}</span>
               </div>
 
-              <div className="flex flex-col gap-0.5">
-                <span className="text-[9.5px] uppercase tracking-wider text-[#9A9A92]">
-                  UID EN BASE DE DATOS
-                </span>
-                <span className="text-[10px] font-mono text-[#9A9A92] break-all">{user.id}</span>
-              </div>
-
               <div className="p-2.5 bg-[#101015] border border-[#2B2B31] text-[10px] text-[#9A9A92] flex items-start gap-2 leading-relaxed">
                 <ShieldCheck className="w-3.5 h-3.5 text-[#506385] shrink-0 mt-0.5" />
                 <span>

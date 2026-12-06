@@ -239,9 +239,6 @@ export default function AuthModal({ isOpen, onClose }: AuthModalProps) {
                 <div className="text-[#F1F0E1] font-medium text-sm break-all font-mono">
                   {user.email}
                 </div>
-                <div className="text-[10px] text-[#9A9A92] font-mono break-all">
-                  UID: {user.id}
-                </div>
               </div>
 
               <div className="p-3 border border-[#22503B]/60 bg-[#12221A] text-[#86EFAC] text-[11px] leading-relaxed flex items-start gap-2">
