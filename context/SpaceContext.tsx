@@ -90,6 +90,34 @@ interface SpaceProviderProps {
 
 const SpaceContext = createContext<SpaceContextValue | null>(null);
 
+const SURVEY_STORAGE_KEYS = [
+  "aetherscope_primary_survey",
+  "aetherscope_secondary_survey",
+  "aetherscope_blend_opacity",
+  "aetherscope_active_survey",
+];
+
+export function getInitialSurveyState() {
+  return {
+    primarySurvey: DEFAULT_PRIMARY_SURVEY,
+    secondarySurvey: DEFAULT_PRIMARY_SURVEY,
+    blendOpacity: 0,
+    isNasaComposite: false,
+  };
+}
+
+export function clearPersistedSurveyState() {
+  if (typeof window === "undefined") return;
+  for (const key of SURVEY_STORAGE_KEYS) {
+    try {
+      window.sessionStorage?.removeItem(key);
+      window.localStorage?.removeItem(key);
+    } catch {
+      // Ignore storage access errors
+    }
+  }
+}
+
 export function SpaceProvider({
   children,
   initialRa,
@@ -161,12 +189,23 @@ export function SpaceProvider({
     return () => clearTimeout(timer);
   }, [initialRa, initialDec, initialFov]);
 
-  // Survey inicial: base DSS2 Color con overlay activo de JWST (NIRCam) para M16
+  // Survey inicial: siempre DSS2 Color (óptico) sin capas superpuestas activas
   const jwstSurvey = SPECTRAL_SURVEYS.find((s) => s.id === "jwst") || DEFAULT_OVERLAY_SURVEY;
-  const [primarySurvey, setPrimarySurveyState] = useState<SpectralSurvey>(DEFAULT_PRIMARY_SURVEY);
-  const [secondarySurvey, setSecondarySurvey] = useState<SpectralSurvey>(jwstSurvey);
-  const [blendOpacity, setBlendOpacity] = useState<number>(0.65);
-  const [isNasaComposite, setIsNasaComposite] = useState<boolean>(false);
+  const initialSurveyState = getInitialSurveyState();
+  const [primarySurvey, setPrimarySurveyState] = useState<SpectralSurvey>(
+    initialSurveyState.primarySurvey
+  );
+  const [secondarySurvey, setSecondarySurvey] = useState<SpectralSurvey>(
+    initialSurveyState.secondarySurvey
+  );
+  const [blendOpacity, setBlendOpacity] = useState<number>(initialSurveyState.blendOpacity);
+  const [isNasaComposite, setIsNasaComposite] = useState<boolean>(
+    initialSurveyState.isNasaComposite
+  );
+
+  useEffect(() => {
+    clearPersistedSurveyState();
+  }, []);
 
   // Health check del survey primario
   const [isPrimarySurveyAvailable, setIsPrimarySurveyAvailable] = useState<boolean>(true);
