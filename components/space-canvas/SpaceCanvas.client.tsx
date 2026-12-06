@@ -21,6 +21,7 @@ interface SpaceCanvasProps {
   blendOpacity?: number;
   activeTarget?: CosmicTarget;
   showGrid?: boolean;
+  interactive?: boolean;
   onCoordinatesChange?: (ra: number, dec: number) => void;
   onFovChange?: (fov: number) => void;
   onAladinReady?: (aladin: AladinInstance) => void;
@@ -43,6 +44,7 @@ export interface AladinInstance {
   animateToRaDec: (ra: number, dec: number, durationSec: number) => void;
   gotoRaDec: (ra: number, dec: number) => void;
   setFov: (fovDeg: number) => void;
+  setFoVRange?: (minFov: number, maxFov: number) => void;
   getRaDec: () => [number, number];
   getFov: () => [number, number] | number;
   showCooGrid: () => void;
@@ -173,6 +175,7 @@ export default function SpaceCanvas(props: SpaceCanvasProps = {}) {
   const blendOpacity = props.blendOpacity ?? spaceContext?.blendOpacity ?? 0;
   const activeTarget = props.activeTarget ?? spaceContext?.selectedTarget;
   const showGrid = props.showGrid ?? spaceContext?.showGrid ?? false;
+  const interactive = props.interactive ?? true;
   const onCoordinatesChange = props.onCoordinatesChange ?? spaceContext?.updateCoordinates;
   const onFovChange = props.onFovChange ?? spaceContext?.updateFov;
   const registerAladinInstance = spaceContext?.registerAladinInstance;
@@ -311,6 +314,13 @@ export default function SpaceCanvas(props: SpaceCanvasProps = {}) {
 
         if (cancelled) return;
         aladinInstanceRef.current = aladin;
+        if (!interactive && typeof aladin.setFoVRange === "function") {
+          try {
+            aladin.setFoVRange(startFov, startFov);
+          } catch (err) {
+            console.warn("[AetherScope] Error bloqueando rango FOV en Aladin:", err);
+          }
+        }
         if (registerRef.current) {
           registerRef.current(aladin);
         }
@@ -514,6 +524,28 @@ export default function SpaceCanvas(props: SpaceCanvasProps = {}) {
     }
   }, [activeTarget, loadingState]);
 
+  // Keep locked viewport centered on captured coordinates when non-interactive
+  useEffect(() => {
+    const aladin = aladinInstanceRef.current;
+    if (!aladin || loadingState !== "ready" || interactive) return;
+
+    if (
+      typeof props.initialRa === "number" &&
+      typeof props.initialDec === "number" &&
+      typeof props.initialFov === "number"
+    ) {
+      try {
+        aladin.gotoRaDec(props.initialRa, props.initialDec);
+        aladin.setFov(props.initialFov);
+        if (typeof aladin.setFoVRange === "function") {
+          aladin.setFoVRange(props.initialFov, props.initialFov);
+        }
+      } catch (err) {
+        console.warn("[AetherScope] Error fijando sector en visor bloqueado:", err);
+      }
+    }
+  }, [interactive, props.initialRa, props.initialDec, props.initialFov, loadingState]);
+
   // Handle celestial coordinate grid toggle
   useEffect(() => {
     const aladin = aladinInstanceRef.current;
@@ -543,7 +575,13 @@ export default function SpaceCanvas(props: SpaceCanvasProps = {}) {
       {/* Aladin Lite WebGL Canvas Mount Container */}
       <div
         id={containerId}
-        className="w-full h-full cursor-grab active:cursor-grabbing"
+        tabIndex={interactive ? undefined : -1}
+        aria-readonly={interactive ? undefined : true}
+        className={`w-full h-full ${
+          interactive
+            ? "cursor-grab active:cursor-grabbing"
+            : "pointer-events-none touch-none select-none cursor-default"
+        }`}
       />
 
       {/* Atmospheric Loading Indicator */}

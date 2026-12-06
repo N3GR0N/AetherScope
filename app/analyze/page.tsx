@@ -693,6 +693,7 @@ function LaboratoryContent() {
                   primarySurvey={primarySurveyProp}
                   secondarySurvey={secondarySurveyProp}
                   blendOpacity={blendOpacity}
+                  interactive={false}
                 />
               </div>
 

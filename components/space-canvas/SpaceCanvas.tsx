@@ -19,6 +19,7 @@ interface SpaceCanvasWrapperProps {
   blendOpacity?: number;
   activeTarget?: CosmicTarget;
   showGrid?: boolean;
+  interactive?: boolean;
   onCoordinatesChange?: (ra: number, dec: number) => void;
   onFovChange?: (fov: number) => void;
 }
