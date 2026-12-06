@@ -407,7 +407,7 @@ function LaboratoryContent() {
     setDeleteModalState({
       isOpen: true,
       type: "note",
-      title: "ELIMINAR OBSERVACIÓN INDIVIDUAL",
+      title: "Eliminar observación",
       description: "¿Deseas eliminar permanentemente esta observación de tu bitácora?",
       targetName: `"${snippet}"`,
       noteId: note.id,
@@ -421,7 +421,7 @@ function LaboratoryContent() {
     setDeleteModalState({
       isOpen: true,
       type: "all",
-      title: "PURGAR OBSERVACIONES DEL SECTOR",
+      title: "Eliminar observaciones del sector",
       description: `¿Confirmas la eliminación definitiva de las ${missionNotes.length} observaciones registradas en ${name}?`,
       targetName: name,
       isProcessing: false,

@@ -386,7 +386,7 @@ export default function ProfilePage() {
     setDeleteModalState({
       isOpen: true,
       type: "note",
-      title: "ELIMINAR OBSERVACIÓN INDIVIDUAL",
+      title: "Eliminar observación",
       description: "¿Deseas eliminar permanentemente esta observación de tu bitácora de misión?",
       targetName: `"${snippet}"`,
       noteId: note.id,
@@ -399,7 +399,7 @@ export default function ProfilePage() {
     setDeleteModalState({
       isOpen: true,
       type: "object",
-      title: "ELIMINAR OBJETO DEL CATÁLOGO",
+      title: "Eliminar objeto",
       description: `¿Confirmas la remoción de este cuerpo celeste del catálogo? Se purgarán definitivamente las ${count} ${
         count === 1 ? "observación registrada" : "observaciones registradas"
       } en este objeto.`,

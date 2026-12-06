@@ -124,9 +124,6 @@
   --ease-state: cubic-bezier(0.4, 0, 0.2, 1);
   --ease-surface: cubic-bezier(0.2, 0, 0, 1);
   --ease-exit: cubic-bezier(0.3, 0, 1, 1);
-
-  /* Legacy alias: se elimina en la pasada final */
-  --font-proto: var(--font-instrument), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -290,11 +287,11 @@
 }
 
 .surface-enter {
-  animation: aether-fade-in 240ms cubic-bezier(0.2, 0, 0, 1) forwards;
+  animation: aether-fade-in 240ms var(--ease-surface) forwards;
 }
 
 .cds-scan-bar {
-  animation: aether-scan 1.5s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation: aether-scan 1.5s var(--ease-state) infinite;
 }
 
 .animate-cds-dot-1 {

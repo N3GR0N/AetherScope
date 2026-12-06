@@ -847,15 +847,15 @@ describe('Resiliencia y Failover ante Degradación de CDS Estrasburgo', () => {
   // 7. Pantalla de Carga Táctica ante cdsState === "checking" (CdsCheckingCard)
   // ─────────────────────────────────────────────────────────────────────────────
   describe('Pantalla de Carga Táctica (CdsCheckingCard)', () => {
-    it('renderiza con role="status", aria-live="polite" y estilo táctico militar', () => {
+    it('renderiza con role="status", aria-live="polite" y el estilo del sistema de diseño', () => {
       const html = renderToStaticMarkup(React.createElement(CdsCheckingCard, { delayMs: 0 }));
       expect(html).toContain('role="status"');
       expect(html).toContain('aria-live="polite"');
-      expect(html).toContain('ESTABLECIENDO ENLACE CON EL CDS');
+      expect(html).toContain('Estableciendo enlace');
       expect(html).toContain('Comprobando disponibilidad del Centro de Datos de Estrasburgo');
       expect(html).toContain('cds-scan-bar');
-      expect(html).toContain('border-[#C9B98F]');
-      expect(html).toContain('bg-[#101015]');
+      expect(html).toContain('rounded-card');
+      expect(html).toContain('bg-surface-container-low');
     });
 
     it('anti-parpadeo: con delay de 400ms no renderiza nada inmediatamente (returns null)', () => {
@@ -877,30 +877,30 @@ describe('Resiliencia y Failover ante Degradación de CDS Estrasburgo', () => {
 
       // 1. Estado checking: cartel de carga presente, sin visor ni cartel de caído
       const checkingHtml = renderCentralArea("checking");
-      expect(checkingHtml).toContain('ESTABLECIENDO ENLACE CON EL CDS');
+      expect(checkingHtml).toContain('Estableciendo enlace');
       expect(checkingHtml).toContain('role="status"');
       expect(checkingHtml).not.toContain('space-canvas-mounted');
-      expect(checkingHtml).not.toContain('SERVICIOS CDS FUERA DE LÍNEA');
+      expect(checkingHtml).not.toContain('Servicios CDS fuera de línea');
 
       // 2. Estado down: cartel de fuera de línea presente, sin cartel de carga ni visor
       const downHtml = renderCentralArea("down");
-      expect(downHtml).toContain('SERVICIOS CDS FUERA DE LÍNEA');
+      expect(downHtml).toContain('Servicios CDS fuera de línea');
       expect(downHtml).toContain('role="alert"');
-      expect(downHtml).not.toContain('ESTABLECIENDO ENLACE CON EL CDS');
+      expect(downHtml).not.toContain('Estableciendo enlace');
       expect(downHtml).not.toContain('space-canvas-mounted');
 
       // 3. Estado ok: visor montado, sin ningún cartel
       const okHtml = renderCentralArea("ok");
       expect(okHtml).toContain('space-canvas-mounted');
-      expect(okHtml).not.toContain('ESTABLECIENDO ENLACE CON EL CDS');
-      expect(okHtml).not.toContain('SERVICIOS CDS FUERA DE LÍNEA');
+      expect(okHtml).not.toContain('Estableciendo enlace');
+      expect(okHtml).not.toContain('Servicios CDS fuera de línea');
     });
 
-    it('CdsDownCard y CdsCheckingCard comparten clase cds-fade para transición suave de 200ms', () => {
+    it('CdsDownCard y CdsCheckingCard usan la entrada animada del sistema (surface-enter)', () => {
       const checkingHtml = renderToStaticMarkup(React.createElement(CdsCheckingCard, { delayMs: 0 }));
       const downHtml = renderToStaticMarkup(React.createElement(CdsDownCard));
-      expect(checkingHtml).toContain('cds-fade');
-      expect(downHtml).toContain('cds-fade');
+      expect(checkingHtml).toContain('surface-enter');
+      expect(downHtml).toContain('surface-enter');
     });
   });
 });
