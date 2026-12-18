@@ -93,6 +93,7 @@ export function CelestialAvatar({ seed, size = 96, className = "" }: CelestialAv
       viewBox="0 0 120 120"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
+      aria-hidden="true"
       className={`shrink-0 select-none ${className}`}
     >
       {/* Fondo circular */}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useMemo } from "react";
+import { useState, useEffect, useMemo, useRef } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useAuth } from "@/components/auth/AuthProvider";
@@ -60,7 +60,7 @@ function formatCooldown(totalSeconds: number): string {
 }
 
 const PRIMARY_LINK_CLASS =
-  "inline-flex h-8 max-sm:h-11 items-center justify-center gap-unit-2 rounded-control border border-primary bg-primary px-unit-3 font-label text-label-sm text-on-primary transition-opacity duration-150 ease-out hover:opacity-90";
+  "inline-flex h-8 max-sm:h-11 items-center justify-center gap-unit-2 rounded-control border border-primary bg-primary px-unit-3 font-label text-label-sm text-on-primary transition-opacity duration-150 ease-out hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -70,11 +70,18 @@ export default function ProfilePage() {
   // 1. Estado de notas y objetos observados
   const [userNotes, setUserNotes] = useState<MissionNote[]>([]);
   const [notesLoading, setNotesLoading] = useState(true);
+  const [notesError, setNotesError] = useState<string | null>(null);
+  const [notesReloadTick, setNotesReloadTick] = useState(0);
+  const [catalogError, setCatalogError] = useState<string | null>(null);
   const [selectedObjectId, setSelectedObjectId] = useState<string | null>(null);
 
-  // 2. Estado de avatar generativo (inicialización perezosa)
-  const [avatarSeed, setAvatarSeed] = useState<string>(() => {
-    if (typeof window === "undefined" || !user) return "OP-INIT";
+  // 2. Estado de avatar generativo derivado del usuario activo
+  const [avatarOverride, setAvatarOverride] = useState<{ userId: string; seed: string } | null>(null);
+
+  const avatarSeed = useMemo(() => {
+    if (!user) return "OP-INIT";
+    if (avatarOverride?.userId === user.id) return avatarOverride.seed;
+    if (typeof window === "undefined") return "OP-INIT";
     try {
       const saved = window.localStorage.getItem(`aetherscope:avatar:${user.id}`);
       if (saved) return saved;
@@ -84,7 +91,7 @@ export default function ProfilePage() {
     } catch {
       return "OP-INIT";
     }
-  });
+  }, [user, avatarOverride]);
 
   // 3. Estado de cambio de contraseña con intervalo de 5 minutos por usuario
   const [passwordMsg, setPasswordMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
@@ -122,6 +129,15 @@ export default function ProfilePage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [updatingPassword, setUpdatingPassword] = useState(false);
   const [updateMsg, setUpdateMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const recoveryTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (recoveryTimeoutRef.current) {
+        clearTimeout(recoveryTimeoutRef.current);
+      }
+    };
+  }, []);
 
   // Si se ingresó a /profile con tokens o código de recuperación (ej. enlaces de correos anteriores),
   // redirigir inmediatamente a la interfaz dedicada /reset-password preservando parámetros
@@ -192,12 +208,18 @@ export default function ProfilePage() {
       .then((notes) => {
         if (active) {
           setUserNotes(notes);
+          setNotesError(null);
           setNotesLoading(false);
         }
       })
       .catch((err) => {
         console.warn("[AetherScope] Error cargando notas del perfil:", err);
         if (active) {
+          const message =
+            err instanceof Error
+              ? err.message
+              : "No se pudo leer la bitácora de observaciones.";
+          setNotesError(message);
           setNotesLoading(false);
         }
       });
@@ -205,7 +227,7 @@ export default function ProfilePage() {
     return () => {
       active = false;
     };
-  }, [notesRepo, user]);
+  }, [notesRepo, user, notesReloadTick]);
 
   // Agrupar las notas por objeto observado y construir fichas técnicas
   const observedObjects: ObservedObjectSummary[] = useMemo(() => {
@@ -254,9 +276,10 @@ export default function ProfilePage() {
           name,
           categoryLabel: "Sector de cielo profundo",
           constellation: constell,
-          distance: "Dispersión fotométrica galáctica",
-          formation: "Estructura de campo profundo y emisión estelar de fondo continua.",
-          detectedElements: ["H I (21cm)", "He II", "Polvo interestelar", "Continuo estelar"],
+          distance: "Campo profundo sin catálogo",
+          formation:
+            "Región de cielo profundo sin objeto catalogado; líneas espectrales de referencia.",
+          detectedElements: ["H I (21cm) ref.", "He II ref.", "Polvo interestelar", "Continuo estelar"],
           sizeDisplay: `${(firstNote.radiusDeg * 120).toFixed(1)}′ (FOV de captura)`,
           raDeg: firstNote.raDeg,
           decDeg: firstNote.decDeg,
@@ -279,7 +302,7 @@ export default function ProfilePage() {
   const handleGenerateRandomAvatar = () => {
     if (!user) return;
     const newSeed = generateRandomSeed();
-    setAvatarSeed(newSeed);
+    setAvatarOverride({ userId: user.id, seed: newSeed });
     try {
       window.localStorage.setItem(`aetherscope:avatar:${user.id}`, newSeed);
     } catch {
@@ -365,12 +388,16 @@ export default function ProfilePage() {
 
       setUpdateMsg({
         type: "success",
-        text: "Contraseña actualizada. Tu cuenta está protegida.",
+        text: "Contraseña actualizada. Credencial de acceso renovada.",
       });
       setNewPassword("");
       setConfirmPassword("");
-      setTimeout(() => {
+      if (recoveryTimeoutRef.current) {
+        clearTimeout(recoveryTimeoutRef.current);
+      }
+      recoveryTimeoutRef.current = setTimeout(() => {
         setIsRecoveryMode(false);
+        recoveryTimeoutRef.current = null;
       }, 2500);
     } catch (err) {
       const message = err instanceof Error ? err.message : "Error al actualizar la contraseña.";
@@ -387,7 +414,7 @@ export default function ProfilePage() {
       isOpen: true,
       type: "note",
       title: "Eliminar observación",
-      description: "¿Deseas eliminar permanentemente esta observación de tu bitácora de misión?",
+      description: "¿Deseas eliminar esta observación de tu bitácora de misión?",
       targetName: `"${snippet}"`,
       noteId: note.id,
       isProcessing: false,
@@ -400,9 +427,9 @@ export default function ProfilePage() {
       isOpen: true,
       type: "object",
       title: "Eliminar objeto",
-      description: `¿Confirmas la remoción de este cuerpo celeste del catálogo? Se purgarán definitivamente las ${count} ${
+      description: `¿Confirmas la eliminación de este objeto del catálogo? Se borrarán ${count} ${
         count === 1 ? "observación registrada" : "observaciones registradas"
-      } en este objeto.`,
+      }.`,
       targetName: objectSummary.name,
       objectSummary,
       isProcessing: false,
@@ -410,6 +437,7 @@ export default function ProfilePage() {
   };
 
   const handleConfirmDelete = async () => {
+    setCatalogError(null);
     if (deleteModalState.type === "note" && deleteModalState.noteId) {
       setDeleteModalState((s) => ({ ...s, isProcessing: true }));
       try {
@@ -418,7 +446,10 @@ export default function ProfilePage() {
         setDeleteModalState((s) => ({ ...s, isOpen: false, isProcessing: false }));
       } catch (err: unknown) {
         console.warn("[AetherScope] Error eliminando nota:", err);
-        setDeleteModalState((s) => ({ ...s, isProcessing: false }));
+        const message =
+          err instanceof Error ? err.message : "No se pudo eliminar la observación.";
+        setCatalogError(message);
+        setDeleteModalState((s) => ({ ...s, isOpen: false, isProcessing: false }));
       }
     } else if (deleteModalState.type === "object" && deleteModalState.objectSummary) {
       setDeleteModalState((s) => ({ ...s, isProcessing: true }));
@@ -432,7 +463,10 @@ export default function ProfilePage() {
         setDeleteModalState((s) => ({ ...s, isOpen: false, isProcessing: false }));
       } catch (err: unknown) {
         console.warn("[AetherScope] Error eliminando elemento:", err);
-        setDeleteModalState((s) => ({ ...s, isProcessing: false }));
+        const message =
+          err instanceof Error ? err.message : "No se pudo eliminar el objeto del catálogo.";
+        setCatalogError(message);
+        setDeleteModalState((s) => ({ ...s, isOpen: false, isProcessing: false }));
       }
     }
   };
@@ -466,25 +500,30 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="flex h-screen w-full select-none flex-col overflow-hidden bg-surface text-on-surface">
+    <div className="flex h-screen w-full flex-col overflow-hidden bg-surface text-on-surface">
       {/* ─── Cabecera ─── */}
       <header className="flex h-14 shrink-0 items-center justify-between gap-unit-3 border-b border-outline-variant px-unit-3 sm:px-unit-5">
         <div className="flex min-w-0 items-center gap-unit-2 sm:gap-unit-3">
           <Link
             href="/"
-            title="Regresar a la visualización celeste libre"
-            className="inline-flex h-9 max-sm:h-11 shrink-0 items-center gap-unit-2 rounded-control border border-outline-variant px-unit-3 font-label text-label-md text-on-surface transition-colors duration-150 ease-out hover:bg-surface-container-high"
+            title="Regresar al Observatorio"
+            className="inline-flex h-9 max-sm:h-11 shrink-0 items-center gap-unit-2 rounded-control border border-outline-variant px-unit-3 font-label text-label-md text-on-surface transition-colors duration-150 ease-out hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <ArrowLeft className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
             <span className="hidden sm:inline">Observatorio</span>
           </Link>
 
-          <Link href="/" className="hidden items-center gap-unit-2 sm:inline-flex">
+          <Link
+            href="/"
+            className="hidden items-center gap-unit-2 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:inline-flex"
+          >
             <Logo size={18} />
             <Wordmark />
           </Link>
 
-          <span className="truncate font-mono text-mono-sm text-on-surface-variant">/profile</span>
+          <span className="truncate font-mono text-mono-sm text-on-surface-variant">
+            Perfil de operador
+          </span>
 
           <span className="hidden truncate font-label text-label-md text-on-surface sm:inline">
             {getDisplayName(user)}
@@ -531,7 +570,7 @@ export default function ProfilePage() {
                 <div className="flex items-start gap-unit-2 rounded-control border border-outline-variant bg-surface-container-high p-unit-3 text-body-sm text-on-surface">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
                   <span>
-                    Row Level Security activa: cada observación está protegida bajo tu UID.
+                    Sesión cifrada: tus observaciones solo son accesibles con tu cuenta.
                   </span>
                 </div>
               </div>
@@ -548,7 +587,7 @@ export default function ProfilePage() {
                 <form onSubmit={handleUpdatePassword} className="flex flex-col gap-unit-3">
                   <div className="flex items-start gap-unit-2 rounded-control border border-outline-variant bg-surface-container-high p-unit-3 text-body-sm text-on-surface">
                     <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-on-surface-variant" aria-hidden="true" />
-                    <span>Enlace de recuperación autenticado. Establece tu nueva credencial de acceso.</span>
+                    <span>Enlace de recuperación verificado. Define una nueva contraseña de acceso.</span>
                   </div>
 
                   <Input
@@ -683,31 +722,67 @@ export default function ProfilePage() {
                 </Badge>
               </div>
 
+              {catalogError && (
+                <div
+                  role="alert"
+                  className="flex items-start gap-unit-2 rounded-control border border-error/40 bg-error/10 p-unit-3 text-body-sm text-on-surface"
+                >
+                  <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-error" aria-hidden="true" />
+                  <span>{catalogError}</span>
+                </div>
+              )}
+
               {notesLoading ? (
                 <div className="py-unit-12 text-center font-mono text-mono-sm text-on-surface-variant">
                   Cargando bitácora de observaciones…
+                </div>
+              ) : notesError ? (
+                <div
+                  role="alert"
+                  className="flex flex-col items-center justify-center gap-unit-3 py-unit-12 text-center"
+                >
+                  <AlertCircle className="h-8 w-8 text-error" aria-hidden="true" />
+                  <div className="flex max-w-sm flex-col gap-unit-1">
+                    <h3 className="font-headline text-headline-md text-on-surface">
+                      Error al leer la bitácora
+                    </h3>
+                    <p className="text-body-sm text-on-surface-variant">{notesError}</p>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => {
+                      setNotesError(null);
+                      setNotesLoading(true);
+                      setNotesReloadTick((n) => n + 1);
+                    }}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    Reintentar
+                  </Button>
                 </div>
               ) : observedObjects.length === 0 ? (
                 <div className="flex flex-col items-center justify-center gap-unit-4 py-unit-12 text-center">
                   <FileText className="h-8 w-8 text-on-surface-variant" aria-hidden="true" />
                   <div className="flex max-w-sm flex-col gap-unit-1">
                     <h3 className="font-headline text-headline-md text-on-surface">
-                      Sin observaciones guardadas
+                      Sin objetos catalogados
                     </h3>
                     <p className="text-body-md text-on-surface-variant">
-                      Apuntá el telescopio hacia una región de interés en el mapa del cielo para
-                      iniciar tu catálogo personal.
+                      Apunta el instrumental hacia un sector de interés en el Observatorio para
+                      iniciar tu bitácora.
                     </p>
                   </div>
                   <Link href="/" className={PRIMARY_LINK_CLASS}>
                     <Telescope className="h-3.5 w-3.5" aria-hidden="true" />
-                    Explorar el mapa
+                    Ir al Observatorio
                   </Link>
                 </div>
               ) : (
                 <div className="grid flex-1 grid-cols-1 gap-unit-4 md:grid-cols-12">
                   {/* Lista de objetos */}
-                  <div className="scrollbar-none flex max-h-[320px] flex-col gap-unit-2 overflow-y-auto pr-unit-1 md:col-span-4 md:max-h-[640px]">
+                  <div className="flex max-h-[320px] flex-col gap-unit-2 overflow-y-auto pr-unit-1 md:col-span-4 md:max-h-[640px]">
                     {observedObjects.map((obj) => {
                       const isSelected = obj.id === activeSelectedId;
                       const objCoords = formatCoordinates(obj.raDeg, obj.decDeg);
@@ -725,7 +800,7 @@ export default function ProfilePage() {
                             type="button"
                             onClick={() => setSelectedObjectId(obj.id)}
                             aria-pressed={isSelected}
-                            className="flex min-w-0 flex-1 flex-col gap-unit-1 rounded-[6px] p-unit-2 text-left"
+                            className="flex min-w-0 max-sm:min-h-11 flex-1 flex-col gap-unit-1 rounded-[6px] p-unit-2 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
                           >
                             <span className="flex items-center justify-between gap-unit-2">
                               <span className="truncate font-label text-label-md text-on-surface">
@@ -758,7 +833,7 @@ export default function ProfilePage() {
 
                   {/* Ficha comparativa y notas del objeto */}
                   {selectedObject && (
-                    <div className="flex flex-col gap-unit-4 rounded-control border border-outline-variant bg-surface-container p-unit-4 md:col-span-8">
+                    <div className="flex flex-col gap-unit-4 border-t border-outline-variant pt-unit-4 md:col-span-8 md:border-t-0 md:border-l md:pl-unit-5 md:pt-0">
                       <div className="flex flex-col justify-between gap-unit-3 border-b border-outline-variant pb-unit-3 sm:flex-row sm:items-start">
                         <div className="flex min-w-0 flex-1 flex-col gap-unit-1">
                           <span className="truncate font-mono text-mono-sm text-on-surface-variant">
@@ -775,7 +850,7 @@ export default function ProfilePage() {
                         <div className="flex shrink-0 flex-wrap items-center gap-unit-2 self-start">
                           <Link
                             href={`/analyze?ra=${selectedObject.raDeg.toFixed(5)}&dec=${selectedObject.decDeg.toFixed(5)}&fov=${selectedObject.fovDeg.toFixed(3)}`}
-                            title="Ir a analizar este objeto con el espectrógrafo del Laboratorio"
+                            title="Abrir este sector en el laboratorio espectroscópico"
                             className={PRIMARY_LINK_CLASS}
                           >
                             <Telescope className="h-3.5 w-3.5" aria-hidden="true" />
@@ -796,8 +871,8 @@ export default function ProfilePage() {
                         </div>
                       </div>
 
-                      <div className="grid grid-cols-1 gap-unit-3 sm:grid-cols-2">
-                        <div className="flex flex-col gap-unit-1 rounded-control border border-outline-variant bg-surface-container-low p-unit-3">
+                      <div className="grid grid-cols-1 gap-unit-4 sm:grid-cols-2">
+                        <div className="flex flex-col gap-unit-1">
                           <span className="flex items-center gap-unit-2 text-body-sm text-on-surface-variant">
                             <Layers className="h-3.5 w-3.5" aria-hidden="true" />
                             Tipo de formación
@@ -807,7 +882,7 @@ export default function ProfilePage() {
                           </p>
                         </div>
 
-                        <div className="flex flex-col gap-unit-1 rounded-control border border-outline-variant bg-surface-container-low p-unit-3">
+                        <div className="flex flex-col gap-unit-1">
                           <span className="flex items-center gap-unit-2 text-body-sm text-on-surface-variant">
                             <Compass className="h-3.5 w-3.5" aria-hidden="true" />
                             Dimensión y tamaño
@@ -820,14 +895,14 @@ export default function ProfilePage() {
                           </span>
                         </div>
 
-                        <div className="flex flex-col gap-unit-2 rounded-control border border-outline-variant bg-surface-container-low p-unit-3 sm:col-span-2">
+                        <div className="flex flex-col gap-unit-2 border-t border-outline-variant pt-unit-3 sm:col-span-2">
                           <span className="flex items-center gap-unit-2 text-body-sm text-on-surface-variant">
                             <Atom className="h-3.5 w-3.5" aria-hidden="true" />
                             Composición química y líneas espectrales
                           </span>
                           <div className="flex flex-wrap gap-unit-1">
-                            {selectedObject.detectedElements.map((el, i) => (
-                              <DataChip key={i}>{el}</DataChip>
+                            {selectedObject.detectedElements.map((el) => (
+                              <DataChip key={el}>{el}</DataChip>
                             ))}
                           </div>
                         </div>
@@ -844,11 +919,11 @@ export default function ProfilePage() {
                           </span>
                         </div>
 
-                        <div className="scrollbar-none flex max-h-48 flex-col gap-unit-2 overflow-y-auto pr-unit-1">
+                        <div className="flex max-h-56 flex-col divide-y divide-outline-variant overflow-y-auto pr-unit-1">
                           {selectedObject.notes.map((note) => (
                             <div
                               key={note.id}
-                              className="flex items-start justify-between gap-unit-3 rounded-control border border-outline-variant bg-surface-container-low p-unit-3"
+                              className="flex items-start justify-between gap-unit-3 py-unit-3 first:pt-unit-1 last:pb-unit-1"
                             >
                               <div className="flex min-w-0 flex-1 flex-col gap-unit-1">
                                 <span className="flex items-center gap-unit-2 font-mono text-mono-sm text-on-surface-variant tabular-nums">
