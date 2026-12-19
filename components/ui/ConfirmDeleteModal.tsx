@@ -65,8 +65,7 @@ export default function ConfirmDeleteModal({
         <p className="text-body-md text-on-surface-variant">{description}</p>
 
         {targetName && (
-          <div className="flex items-center gap-unit-2 rounded-control border border-outline-variant bg-surface-container-low px-unit-3 py-unit-2">
-            <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-error" aria-hidden="true" />
+          <div className="flex items-center rounded-control border border-outline-variant bg-surface-container-low px-unit-3 py-unit-2">
             <span className="truncate font-mono text-mono-sm text-on-surface">{targetName}</span>
           </div>
         )}

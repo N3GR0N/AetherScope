@@ -12,7 +12,6 @@ import {
   getTargetDecimalCoords,
 } from "@/lib/astronomy/targets";
 import { getConstellation } from "@/lib/astronomy/coordinates";
-import { getSupabaseClient } from "@/lib/supabase/client";
 import { generateRandomSeed } from "@/lib/auth/avatarGenerator";
 import { getDisplayName } from "@/lib/auth/displayName";
 import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
@@ -71,11 +70,6 @@ export default function ProfilePage() {
     }
   }, [user, avatarOverride]);
 
-  const [isRecoveryMode, setIsRecoveryMode] = useState<boolean>(() => {
-    if (typeof window === "undefined") return false;
-    return window.location.hash.includes("type=recovery");
-  });
-
   // Redirige enlaces de recuperación heredados a la ruta dedicada /reset-password
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -108,23 +102,6 @@ export default function ProfilePage() {
     title: "",
     description: "",
   });
-
-  useEffect(() => {
-    const supabase = getSupabaseClient();
-    if (!supabase) return;
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") {
-        setIsRecoveryMode(true);
-      }
-    });
-
-    return () => {
-      subscription.unsubscribe();
-    };
-  }, []);
 
   useEffect(() => {
     if (!authLoading && !user) {
@@ -372,8 +349,6 @@ export default function ProfilePage() {
             <AccountSecurityCard
               userId={user.id}
               userEmail={user.email ?? ""}
-              isRecoveryMode={isRecoveryMode}
-              onRecoveryComplete={() => setIsRecoveryMode(false)}
             />
           </aside>
 

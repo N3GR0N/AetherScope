@@ -65,22 +65,29 @@ export function Modal({
   return (
     <div
       className={cn(
-        "fixed inset-0 z-50 flex bg-surface-dim/80 backdrop-blur-sm",
+        "fixed inset-0 z-50 flex",
         variant === "dialog"
           ? "items-center justify-center p-unit-3 sm:p-unit-4"
           : "items-end justify-center sm:items-center p-0 sm:p-unit-4"
       )}
-      onClick={(e) => {
-        if (e.target === e.currentTarget && !closeDisabled) onClose();
-      }}
     >
+      <button
+        type="button"
+        tabIndex={-1}
+        aria-label="Cerrar"
+        disabled={closeDisabled}
+        onClick={() => {
+          if (!closeDisabled) onClose();
+        }}
+        className="fixed inset-0 bg-surface-dim/90"
+      />
       <div
         ref={dialogRef}
         role="dialog"
         aria-modal="true"
         aria-label={ariaLabel ?? title}
         className={cn(
-          "flex w-full flex-col overflow-hidden border border-outline-variant bg-surface-container",
+          "relative z-10 flex w-full flex-col overflow-hidden border border-outline-variant bg-surface-container",
           variant === "dialog"
             ? "rounded-dialog"
             : "rounded-t-dialog sm:rounded-dialog max-h-[92vh]",
@@ -109,7 +116,7 @@ export function Modal({
                 onClick={onClose}
                 disabled={closeDisabled}
                 aria-label="Cerrar modal"
-                className="inline-flex h-8 w-8 max-sm:h-11 max-sm:w-11 items-center justify-center rounded-control border border-outline-variant bg-surface-container-high text-on-surface-variant transition-colors duration-150 ease-out hover:text-on-surface disabled:opacity-40"
+                className="inline-flex h-8 w-8 max-sm:h-11 max-sm:w-11 items-center justify-center rounded-control border border-outline-variant bg-surface-container-high text-on-surface-variant transition-colors duration-150 ease-out hover:text-on-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:opacity-40"
               >
                 <X className="h-4 w-4" aria-hidden="true" />
               </button>

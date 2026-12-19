@@ -1,16 +1,18 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
-import { Instrument_Sans, Spline_Sans_Mono } from "next/font/google";
+import { Inter, Spline_Sans_Mono } from "next/font/google";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 
-const instrumentSans = Instrument_Sans({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-instrument",
+  weight: ["400", "500", "600"],
+  variable: "--font-inter",
   display: "swap",
 });
 
 const splineSansMono = Spline_Sans_Mono({
   subsets: ["latin"],
+  weight: ["400"],
   variable: "--font-spline",
   display: "swap",
 });
@@ -48,7 +50,7 @@ export default function RootLayout({
   return (
     <html
       lang="es"
-      className={`dark h-full w-full overflow-hidden bg-surface text-on-surface ${instrumentSans.variable} ${splineSansMono.variable}`}
+      className={`dark h-full w-full overflow-hidden bg-surface text-on-surface ${inter.variable} ${splineSansMono.variable}`}
     >
       <body className="h-full w-full overflow-hidden bg-surface text-on-surface antialiased font-sans">
         <AuthProvider>{children}</AuthProvider>

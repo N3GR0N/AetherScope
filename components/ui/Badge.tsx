@@ -43,7 +43,6 @@ export function Badge({
 }
 
 interface DataChipProps extends React.HTMLAttributes<HTMLSpanElement> {
-  /** Presente solo para documentar la forma del chip. */
   children?: React.ReactNode;
 }
 
