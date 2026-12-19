@@ -4,8 +4,6 @@
  * usando exclusivamente los tokens de color del sistema de diseño (sin hex directos).
  */
 
-import React from "react";
-
 function hashString(str: string): number {
   let hash = 2166136261;
   for (let i = 0; i < str.length; i++) {

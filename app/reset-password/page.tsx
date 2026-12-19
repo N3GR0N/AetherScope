@@ -44,19 +44,11 @@ function ResetPasswordContent() {
   const passwordsMatch = newPassword.length > 0 && newPassword === confirmPassword;
   const isFormValid = hasMinLength && hasUppercase && passwordsMatch;
 
-  // Derivación segura de estado inicial a partir de parámetros de URL
+  // Derivación determinista de estado inicial (idéntica en SSR y primer render cliente)
   const initialMode = useMemo<"verifying" | "enter-new-password" | "request-reset-email">(() => {
-    if (typeof window === "undefined") return "verifying";
     const errorParam = searchParams.get("error") || searchParams.get("error_description");
-    if (errorParam || window.location.hash.includes("error=")) {
+    if (errorParam) {
       return "request-reset-email";
-    }
-    const hasCode = searchParams.get("code");
-    const hasHashTokens =
-      window.location.hash.includes("access_token=") ||
-      window.location.hash.includes("type=recovery");
-    if (hasCode || hasHashTokens) {
-      return "enter-new-password";
     }
     return "verifying";
   }, [searchParams]);
@@ -68,12 +60,6 @@ function ResetPasswordContent() {
       return {
         type: "error" as const,
         text: errorDesc || "El enlace de recuperación ha expirado o ya fue utilizado. Puedes solicitar uno nuevo a continuación.",
-      };
-    }
-    if (typeof window !== "undefined" && window.location.hash.includes("error=")) {
-      return {
-        type: "error" as const,
-        text: "El enlace de recuperación ha expirado o no es válido. Puedes solicitar uno nuevo a continuación.",
       };
     }
     return null;
@@ -108,6 +94,17 @@ function ResetPasswordContent() {
     });
 
     const initAuth = async () => {
+      if (typeof window !== "undefined" && window.location.hash.includes("error=")) {
+        if (isMounted) {
+          setViewMode("request-reset-email");
+          setStatusMessage({
+            type: "error",
+            text: "El enlace de recuperación ha expirado o no es válido. Puedes solicitar uno nuevo a continuación.",
+          });
+        }
+        return;
+      }
+
       const code = searchParams.get("code");
       if (code) {
         try {
