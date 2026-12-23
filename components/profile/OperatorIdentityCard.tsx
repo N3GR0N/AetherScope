@@ -18,8 +18,8 @@ export function OperatorIdentityCard({
 }: OperatorIdentityCardProps) {
   return (
     <Card tone="low" className="flex flex-col items-center gap-unit-4 p-unit-5">
-      <div className="flex h-32 w-32 items-center justify-center rounded-card border border-outline-variant bg-surface-dim">
-        <CelestialAvatar seed={avatarSeed} size={112} />
+      <div className="flex h-32 w-32 items-center justify-center rounded-full border border-outline-variant bg-surface-dim">
+        <CelestialAvatar seed={avatarSeed} size={112} animated />
       </div>
 
       <Button

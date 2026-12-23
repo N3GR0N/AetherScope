@@ -60,9 +60,7 @@ export default function ProfilePage() {
     try {
       const saved = window.localStorage.getItem(`aetherscope:avatar:${user.id}`);
       if (saved) return saved;
-      const initialSeed = user.email
-        ? `OP-${user.email.slice(0, 4).toUpperCase()}`
-        : generateRandomSeed();
+      const initialSeed = generateRandomSeed();
       window.localStorage.setItem(`aetherscope:avatar:${user.id}`, initialSeed);
       return initialSeed;
     } catch {
