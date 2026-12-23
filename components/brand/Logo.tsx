@@ -1,29 +1,23 @@
+import Image from "next/image";
+
 interface LogoProps {
   size?: number;
   className?: string;
   title?: string;
 }
 
-/** Marca AetherScope: círculo, cuatro marcas cardinales y núcleo. */
+/** Marca AetherScope: logo vectorial de marca. */
 export function Logo({ size = 20, className = "", title }: LogoProps) {
   return (
-    <svg
+    <Image
+      src="/brand/logo.svg"
       width={size}
       height={size}
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth={1.5}
-      strokeLinecap="round"
-      className={className}
-      role={title ? "img" : undefined}
+      alt={title ?? ""}
+      unoptimized
+      className={`shrink-0 ${className}`.trim()}
       aria-hidden={title ? undefined : true}
-      aria-label={title}
-    >
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 2V6M12 18V22M2 12H6M18 12H22" />
-      <circle cx="12" cy="12" r="2.5" />
-    </svg>
+    />
   );
 }
 

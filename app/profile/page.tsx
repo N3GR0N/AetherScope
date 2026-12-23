@@ -13,7 +13,6 @@ import {
 } from "@/lib/astronomy/targets";
 import { getConstellation } from "@/lib/astronomy/coordinates";
 import { generateRandomSeed } from "@/lib/auth/avatarGenerator";
-import { getDisplayName } from "@/lib/auth/displayName";
 import ConfirmDeleteModal from "@/components/ui/ConfirmDeleteModal";
 import { Logo, Wordmark } from "@/components/brand/Logo";
 import { Button } from "@/components/ui/Button";
@@ -291,13 +290,15 @@ export default function ProfilePage() {
       <div className="flex h-screen w-screen items-center justify-center bg-surface text-on-surface">
         <div className="flex flex-col items-center gap-unit-3">
           <div className="h-8 w-8 animate-spin rounded-full border-2 border-outline-variant border-t-primary" />
-          <span className="font-mono text-mono-sm text-on-surface-variant">
+          <span className="font-label text-label-md text-on-surface-variant">
             Verificando identidad de operador…
           </span>
         </div>
       </div>
     );
   }
+
+  const explicitDisplayName = user.displayName?.trim() || user.username?.trim() || null;
 
   return (
     <div className="flex h-screen w-full flex-col overflow-hidden bg-surface text-on-surface">
@@ -306,6 +307,7 @@ export default function ProfilePage() {
           <Link
             href="/"
             title="Regresar al Observatorio"
+            aria-label="Regresar al Observatorio"
             className="inline-flex h-9 max-sm:h-11 shrink-0 items-center gap-unit-2 rounded-control border border-outline-variant px-unit-3 font-label text-label-md text-on-surface transition-colors duration-150 ease-out hover:bg-surface-container-high focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <ArrowLeft className="h-4 w-4 text-on-surface-variant" aria-hidden="true" />
@@ -314,22 +316,26 @@ export default function ProfilePage() {
 
           <Link
             href="/"
-            className="hidden items-center gap-unit-2 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:inline-flex"
+            aria-label="AetherScope, ir al observatorio"
+            className="inline-flex min-w-0 items-center gap-unit-2 rounded-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
             <Logo size={18} />
-            <Wordmark />
+            <Wordmark className="whitespace-nowrap" />
           </Link>
 
-          <span className="truncate font-mono text-mono-sm text-on-surface-variant">
-            Perfil de operador
-          </span>
-
-          <span className="hidden truncate font-label text-label-md text-on-surface sm:inline">
-            {getDisplayName(user)}
+          <span className="hidden shrink-0 font-label text-label-sm text-on-surface-variant sm:inline">
+            Perfil
           </span>
         </div>
 
-        <Button variant="ghost" size="sm" onClick={() => signOut()} title="Cerrar sesión">
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={() => signOut()}
+          title="Cerrar sesión"
+          aria-label="Cerrar sesión"
+          className="shrink-0"
+        >
           <LogOut className="h-4 w-4" aria-hidden="true" />
           <span className="hidden sm:inline">Cerrar sesión</span>
         </Button>
@@ -340,6 +346,7 @@ export default function ProfilePage() {
           <aside className="flex flex-col gap-unit-4 lg:col-span-4">
             <OperatorIdentityCard
               email={user.email ?? ""}
+              displayName={explicitDisplayName}
               avatarSeed={avatarSeed}
               onRegenerateAvatar={handleGenerateRandomAvatar}
             />
